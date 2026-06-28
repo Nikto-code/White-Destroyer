@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: c8a13b0cfb5ff2c47a5c7b2d838ec768
+  - enabled: 1
+    path: Assets/Scenes/BattleScene.unity
+    guid: 82cb274a59aeddc4298ad01deee06752
+  - enabled: 1
+    path: Assets/_Scenes/Locations/Home.unity
+    guid: edcceed0ef89fff4d94b28952c2cf029
+  - enabled: 1
+    path: Assets/_Scenes/Locations/Forest.unity
+    guid: 2334e59293d0cb544ad0ecaeeef2264a
+  - enabled: 1
+    path: Assets/_Scenes/Locations/Swamp.unity
+    guid: 4cf8d3efb5462a34a943491bfb5f83ec
+  - enabled: 1
+    path: Assets/_Scenes/Locations/BarrenLand.unity
+    guid: efc0fb83d61e36048a7136d8557b7854
+  - enabled: 1
+    path: Assets/_Scenes/Locations/Castle.unity
+    guid: 5069678d8a3989f48a7ce605cba6ee65
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}
