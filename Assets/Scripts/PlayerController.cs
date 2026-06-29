@@ -5,6 +5,9 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     public float baseSpeed = 5f;
     public float rotationSpeed = 10f;
+
+    [Header("Animation")]
+    public RuntimeAnimatorController playerAnimatorController;
     public float Speed
     {
         get
@@ -18,15 +21,21 @@ public class PlayerController : MonoBehaviour
     private Rigidbody rb;
     private CameraController camCtrl;
     private HealthSystem health;
+    private SpriteDirectionController _spriteDir;
+    private Animator _animator;
 
     public float moveDuration = 0.2f;
     public float maxDistance = 5f;
     private Vector3 targetPosition;
+    private float _lastSpeed = -1f;
+    private bool _wasMovingInput = false;
 
     public int currentX = 0;
     public int currentZ = 0;
 
     private bool isMoving = false;
+    private float footstepTimer = 0f;
+    private const float footstepInterval = 0.5f;
 
     private void Awake()
     {
@@ -35,18 +44,78 @@ public class PlayerController : MonoBehaviour
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
         health = GetComponent<HealthSystem>();
         if (health == null) health = gameObject.AddComponent<HealthSystem>();
+
+        SetupSprite();
+    }
+
+    private void SetupSprite()
+    {
+        Renderer meshRend = GetComponent<Renderer>();
+        if (meshRend != null) meshRend.enabled = false;
+
+        Transform existingSprite = transform.Find("Sprite");
+        if (existingSprite != null)
+        {
+            _spriteDir = existingSprite.GetComponent<SpriteDirectionController>();
+            if (_spriteDir == null)
+                _spriteDir = existingSprite.gameObject.AddComponent<SpriteDirectionController>();
+
+            _animator = existingSprite.GetComponent<Animator>();
+            if (_animator == null)
+                _animator = existingSprite.gameObject.AddComponent<Animator>();
+        }
+        else
+        {
+            _spriteDir = GetComponent<SpriteDirectionController>();
+            if (_spriteDir == null)
+            {
+                GameObject spriteObj = new GameObject("Sprite");
+                spriteObj.transform.SetParent(transform, false);
+                spriteObj.transform.localPosition = new Vector3(0, 1f, 0);
+                spriteObj.transform.localRotation = Quaternion.identity;
+                spriteObj.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
+                _spriteDir = spriteObj.AddComponent<SpriteDirectionController>();
+            }
+
+            _animator = _spriteDir.GetComponent<Animator>();
+            if (_animator == null)
+                _animator = _spriteDir.gameObject.AddComponent<Animator>();
+        }
+
+        SpriteRenderer sr = _spriteDir.GetComponent<SpriteRenderer>();
+        if (sr == null) sr = _spriteDir.gameObject.AddComponent<SpriteRenderer>();
+        sr.sortingOrder = 0;
+
+        if (_animator.runtimeAnimatorController == null && playerAnimatorController != null)
+            _animator.runtimeAnimatorController = playerAnimatorController;
     }
 
     private void Start()
     {
         camCtrl = FindAnyObjectByType<CameraController>();
         SnapToGrid();
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void Update()
     {
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) return;
+
+        if (camCtrl != null)
+        {
+            Vector3 camDir = -camCtrl.GetForwardDirection();
+            if (camDir.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRot = Quaternion.LookRotation(camDir);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
+            }
+        }
+
         if (Input.GetKeyDown(KeyCode.E))
         {
+            if (TryStartDialogue()) return;
             TryPickupLoot();
             if (CombatManager.Instance != null && CombatManager.Instance.state == CombatState.Idle)
             {
@@ -56,6 +125,18 @@ public class PlayerController : MonoBehaviour
                     float dist = Vector3.Distance(transform.position, enemy.transform.position);
                     if (dist <= 2.5f)
                         CombatManager.Instance.TriggerCombat();
+                }
+
+                FireReptileAI fireReptile = FindAnyObjectByType<FireReptileAI>();
+                if (fireReptile != null && fireReptile.isAlive)
+                {
+                    float d = Vector3.Distance(transform.position, fireReptile.transform.position);
+                    if (d <= 2.5f)
+                    {
+                        CombatManager.Instance.SetEnemyObject(fireReptile.gameObject);
+                        CombatManager.Instance.TriggerCombat();
+                        return;
+                    }
                 }
 
                 MinibossController[] bosses = FindObjectsByType<MinibossController>();
@@ -85,6 +166,35 @@ public class PlayerController : MonoBehaviour
                 return;
             }
         }
+    }
+
+    private bool TryStartDialogue()
+    {
+        NPC npc = FindNearestNPC();
+        if (npc != null && DialogueManager.Instance != null)
+        {
+            DialogueManager.Instance.StartDialogue(npc);
+            return true;
+        }
+        return false;
+    }
+
+    private NPC FindNearestNPC()
+    {
+        NPC nearest = null;
+        float nearestDist = float.MaxValue;
+        NPC[] npcs = FindObjectsByType<NPC>();
+        foreach (NPC npc in npcs)
+        {
+            if (!npc.gameObject.activeInHierarchy) continue;
+            float dist = Vector3.Distance(transform.position, npc.transform.position);
+            if (dist <= npc.interactionRadius && dist < nearestDist)
+            {
+                nearest = npc;
+                nearestDist = dist;
+            }
+        }
+        return nearest;
     }
 
     private void StartCombatWithMiniboss(MinibossController boss)
@@ -123,10 +233,50 @@ public class PlayerController : MonoBehaviour
 
         if (move != Vector3.zero)
         {
+            float speedVal = Input.GetKey(KeyCode.LeftShift) ? 1f : 0.5f;
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", speedVal);
+                if (Mathf.Abs(speedVal - _lastSpeed) > 0.01f)
+                {
+                    _lastSpeed = speedVal;
+                    if (_spriteDir != null) _spriteDir.RestartAnimation();
+                }
+            }
+
+            if (_spriteDir != null && !_wasMovingInput)
+            {
+                _spriteDir.SetDirection(move, forward, right);
+                _wasMovingInput = true;
+            }
+
+            // TODO: Заменить заглушку на реальный звук
+            footstepTimer -= Time.fixedDeltaTime;
+            if (footstepTimer <= 0f)
+            {
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayStepSound();
+                footstepTimer = footstepInterval;
+            }
+
             rb.MovePosition(rb.position + move);
-            Quaternion targetRot = Quaternion.LookRotation(move.normalized, Vector3.up);
-            rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRot, rotationSpeed * Time.fixedDeltaTime));
             UpdateGridPosition();
+        }
+        else
+        {
+            if (_wasMovingInput)
+            {
+                _wasMovingInput = false;
+                if (_spriteDir != null) _spriteDir.ApplyLastDirection();
+            }
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", 0f);
+                if (Mathf.Abs(0f - _lastSpeed) > 0.01f)
+                {
+                    _lastSpeed = 0f;
+                    if (_spriteDir != null) _spriteDir.RestartAnimation();
+                }
+            }
         }
     }
 
@@ -170,9 +320,25 @@ public class PlayerController : MonoBehaviour
     public void CombatMoveTo(int x, int z)
     {
         if (!WorldHasGrid() || isMoving) return;
+        if (health != null) health.SpendStamina(1);
+
+        Vector3 target = GridManager.GetWorldPosition(x, z);
+        Vector3 dir = target - transform.position;
+        dir.y = 0f;
+        if (_spriteDir != null && dir.magnitude > 0.01f)
+            _spriteDir.SetDirection(dir.normalized, GetCameraForward(), GetCameraRight());
+
+        if (_animator != null)
+        {
+            _animator.SetFloat("Speed", 0.5f);
+            _lastSpeed = 0.5f;
+            if (_spriteDir != null) _spriteDir.RestartAnimation();
+        }
+        // TODO: Заменить заглушку на реальный звук
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayStepSound();
         currentX = x;
         currentZ = z;
-        targetPosition = GridManager.GetWorldPosition(x, z);
+        targetPosition = target;
         StartCoroutine(MoveRoutine());
     }
 
@@ -188,6 +354,12 @@ public class PlayerController : MonoBehaviour
         }
         transform.position = targetPosition;
         isMoving = false;
+        if (_animator != null)
+        {
+            _animator.SetFloat("Speed", 0f);
+            _lastSpeed = 0f;
+            if (_spriteDir != null) _spriteDir.RestartAnimation();
+        }
     }
 
     public bool IsMoving()
@@ -259,5 +431,17 @@ public class PlayerController : MonoBehaviour
     private bool WorldHasGrid()
     {
         return typeof(GridManager) != null;
+    }
+
+    public void ReassignAnimator()
+    {
+        if (_animator == null)
+        {
+            Transform spriteChild = transform.Find("Sprite");
+            if (spriteChild != null)
+                _animator = spriteChild.GetComponent<Animator>();
+        }
+        if (_animator != null && playerAnimatorController != null)
+            _animator.runtimeAnimatorController = playerAnimatorController;
     }
 }

@@ -119,35 +119,41 @@ public class LocationManager : MonoBehaviour
 
         GameObject spawn = GameObject.Find("PlayerSpawn");
         GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null && spawn != null)
+        if (player != null)
         {
-            player.transform.position = spawn.transform.position;
-            HealthSystem hs = player.GetComponent<HealthSystem>();
-            if (hs != null)
+            PlayerController pc = player.GetComponent<PlayerController>();
+            if (pc != null) pc.ReassignAnimator();
+
+            if (spawn != null)
             {
-                if (GameEndingManager.Instance != null && GameEndingManager.Instance.currentEnding == EndingType.BlackArmor)
+                player.transform.position = spawn.transform.position;
+                HealthSystem hs = player.GetComponent<HealthSystem>();
+                if (hs != null)
                 {
-                    hs.SetHealthDirect(hs.MaxHealth);
-                    hs.SetStaminaDirect(hs.MaxStamina);
-                }
-                else
-                {
-                    if (loadData != null && loadData.sceneName == SceneManager.GetActiveScene().name)
-                    {
-                        hs.SetHealthDirect(loadData.playerHP);
-                        hs.SetStaminaDirect(loadData.playerStamina);
-                    }
-                    else
+                    if (GameEndingManager.Instance != null && GameEndingManager.Instance.currentEnding == EndingType.BlackArmor)
                     {
                         hs.SetHealthDirect(hs.MaxHealth);
                         hs.SetStaminaDirect(hs.MaxStamina);
                     }
+                    else
+                    {
+                        if (loadData != null && loadData.sceneName == SceneManager.GetActiveScene().name)
+                        {
+                            hs.SetHealthDirect(loadData.playerHP);
+                            hs.SetStaminaDirect(loadData.playerStamina);
+                        }
+                        else
+                        {
+                            hs.SetHealthDirect(hs.MaxHealth);
+                            hs.SetStaminaDirect(hs.MaxStamina);
+                        }
+                    }
                 }
             }
-        }
-        else if (player != null)
-        {
-            player.transform.position = Vector3.zero;
+            else
+            {
+                player.transform.position = Vector3.zero;
+            }
         }
 
         AudioManager am = FindAnyObjectByType<AudioManager>();

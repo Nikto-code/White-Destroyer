@@ -27,6 +27,7 @@ public class CombatManager : MonoBehaviour
     private GameObject battleGrid;
     private bool _playerInRedZone;
     private bool _extraTurn;
+    private bool _combatDisabled;
 
     public bool IsInCombat { get; set; }
 
@@ -162,12 +163,24 @@ public class CombatManager : MonoBehaviour
 
     private void PlayerAttackEnemy()
     {
-        int affinityBonus = AffinitySystem.Instance != null ? AffinitySystem.Instance.GetAttackDamageBonus() : 0;
-        int baseDmg = 15 + Random.Range(0, 6) + affinityBonus;
+        if (playerHealth == null || playerHealth.Stamina < 5)
+        {
+            Debug.Log("[Combat] Not enough Stamina!");
+            return;
+        }
+
+        playerHealth.SpendStamina(5);
+        // TODO: Заменить заглушку на реальный звук
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayAttackSound();
+
+        int baseDmg = WeaponSystem.Instance != null ? WeaponSystem.Instance.GetAttackDamage() : 15;
         int finalDmg = playerHealth != null ? playerHealth.GetDamageModifier(baseDmg) : baseDmg;
         bool crit = TryCrit(ref finalDmg);
         enemy.TakeDamage(finalDmg);
         Debug.Log($"[Combat] Player attacks enemy for {finalDmg}{(crit ? " (CRIT!)" : "")}!");
+
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.AddDamageDealt(finalDmg);
 
         if (AffinitySystem.Instance != null)
             AffinitySystem.Instance.OnAttack();
@@ -188,6 +201,9 @@ public class CombatManager : MonoBehaviour
 
     private void HeavyAttack()
     {
+        // TODO: Заменить заглушку на реальный звук
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayAttackSound();
+
         if (playerHealth == null || playerHealth.Stamina < 25)
         {
             Debug.Log("[Combat] Not enough Stamina for Heavy Attack!");
@@ -195,11 +211,14 @@ public class CombatManager : MonoBehaviour
         }
 
         playerHealth.SpendStamina(25);
-        int affinityBonus = AffinitySystem.Instance != null ? AffinitySystem.Instance.GetAttackDamageBonus() : 0;
-        int finalDmg = playerHealth.GetDamageModifier(35 + affinityBonus);
+        int baseDmg = WeaponSystem.Instance != null ? WeaponSystem.Instance.GetAttackDamage() : 15;
+        int finalDmg = playerHealth.GetDamageModifier(baseDmg * 2 + (AffinitySystem.Instance?.GetAttackDamageBonus() ?? 0));
         bool crit = TryCrit(ref finalDmg);
         enemy.TakeDamage(finalDmg);
         Debug.Log($"[Combat] Player uses HEAVY ATTACK for {finalDmg}{(crit ? " (CRIT!)" : "")}!");
+
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.AddDamageDealt(finalDmg);
 
         if (AffinitySystem.Instance != null)
             AffinitySystem.Instance.OnHeavyAttack();
@@ -229,6 +248,17 @@ public class CombatManager : MonoBehaviour
 
     private void CastSpell(int index)
     {
+        if (playerHealth != null && playerHealth.IsMagicBlocked())
+        {
+            Debug.Log("[Combat] Magic blocked by armor!");
+            if (UIManager.Instance != null)
+                UIManager.Instance.ShowMessage("Магия заблокирована бронёй!");
+            return;
+        }
+
+        // TODO: Заменить заглушку на реальный звук
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayMagicSound();
+
         SpellData spell = SpellDatabase.Spells[index];
         Debug.Log($"[Combat] Casting {spell.name}...");
 
@@ -250,23 +280,69 @@ public class CombatManager : MonoBehaviour
         if (adjustedHpCost > 0) playerHealth.TakeDamage(adjustedHpCost);
         if (spell.staminaCost > 0) playerHealth.SpendStamina(spell.staminaCost);
 
+        if (StatsManager.Instance != null)
+            StatsManager.Instance.AddSpellCast();
+
+        if (spell.effect == SpellEffect.Empower)
+        {
+            playerHealth.ApplyEmpower(1);
+            Debug.Log("[Combat] Empowered!");
+            if (aff != null) aff.OnMagicCast();
+            EndPlayerTurn();
+            return;
+        }
+
+        ComboSystem.ComboResult combo = playerHealth.HasEmpower
+            ? ComboSystem.CheckCombo(index, true)
+            : ComboSystem.ComboResult.None;
+
+        if (combo != ComboSystem.ComboResult.None)
+        {
+            playerHealth.ClearStatusEffects();
+            ComboSystem.ExecuteCombo(combo, playerHealth, enemyHealth, player);
+            if (enemy == null || !enemy.isAlive)
+            {
+                EndBattle(VictoryOrDefeat.Victory);
+                return;
+            }
+            EndPlayerTurn();
+            return;
+        }
+
         if (spell.effect == SpellEffect.Heal)
         {
             playerHealth.Heal(spell.damage);
             Debug.Log($"[Combat] Healed for {spell.damage} HP");
+            if (aff != null) aff.OnMagicCast();
+            EndPlayerTurn();
+            return;
         }
-        else if (spell.effect == SpellEffect.Empower)
+
+        if (enemy == null || !enemy.isAlive || enemyHealth == null)
         {
-            playerHealth.ApplyEmpower(1);
-            Debug.Log("[Combat] Empowered!");
+            EndPlayerTurn();
+            return;
         }
-        else if (enemy != null && enemy.isAlive && enemyHealth != null)
+
+        float magicMult = aff != null ? aff.GetMagicDamageMultiplier() : 1f;
+        int calculatedDmg = Mathf.RoundToInt(playerHealth.GetDamageModifier(spell.damage) * magicMult);
+        bool isCrit = TryCrit(ref calculatedDmg);
+
+        GameObject projObj = new GameObject($"{spell.name}Projectile");
+        projObj.transform.position = playerObject.transform.position + Vector3.up * 1.5f;
+
+        MagicProjectile projectile = projObj.AddComponent<MagicProjectile>();
+        projectile.target = enemyObject.transform;
+        projectile.magicType = spell.effect;
+        projectile.color = spell.color;
+        projectile.speed = 15f;
+
+        projectile.OnHit += () =>
         {
-            float magicMult = aff != null ? aff.GetMagicDamageMultiplier() : 1f;
-            int dmg = Mathf.RoundToInt(playerHealth.GetDamageModifier(spell.damage) * magicMult);
-            bool crit = TryCrit(ref dmg);
-            enemyHealth.TakeDamage(dmg);
-            Debug.Log($"[Combat] {spell.name} deals {dmg}{(crit ? " (CRIT!)" : "")} damage");
+            if (enemyHealth == null) return;
+
+            enemyHealth.TakeDamage(calculatedDmg);
+            Debug.Log($"[Combat] {spell.name} deals {calculatedDmg}{(isCrit ? " (CRIT!)" : "")} damage");
 
             switch (spell.effect)
             {
@@ -283,7 +359,9 @@ public class CombatManager : MonoBehaviour
                     break;
             }
 
-            if (!enemy.isAlive)
+            if (aff != null) aff.OnMagicCast();
+
+            if (enemy == null || !enemy.isAlive)
             {
                 if (enemyObject != null && enemyObject.GetComponent<AngelBoss>() != null)
                 {
@@ -293,12 +371,9 @@ public class CombatManager : MonoBehaviour
                 EndBattle(VictoryOrDefeat.Victory);
                 return;
             }
-        }
 
-        if (aff != null)
-            aff.OnMagicCast();
-
-        EndPlayerTurn();
+            EndPlayerTurn();
+        };
     }
 
     private bool IsPlayerAdjacentToEnemy()
@@ -370,7 +445,28 @@ public class CombatManager : MonoBehaviour
             }
 
             if (enemy != null && enemy.isAlive)
-                enemy.TakeTurn();
+            {
+                if (CanEvade())
+                {
+                    Debug.Log("[Combat] Player evaded attack!");
+                    if (UIManager.Instance != null)
+                        UIManager.Instance.ShowMessage("Уклонение!");
+                    if (CanCounterattack())
+                    {
+                        int counterDmg = Mathf.RoundToInt((WeaponSystem.Instance != null ? WeaponSystem.Instance.GetAttackDamage() : 15) * 0.5f);
+                        enemy.TakeDamage(counterDmg);
+                        Debug.Log($"[Combat] Counterattack for {counterDmg}!");
+                        if (UIManager.Instance != null)
+                            UIManager.Instance.ShowMessage($"Контратака! {counterDmg} урона");
+                        if (StatsManager.Instance != null)
+                            StatsManager.Instance.AddDamageDealt(counterDmg);
+                    }
+                }
+                else
+                {
+                    enemy.TakeTurn();
+                }
+            }
 
             if (playerHealth != null && playerHealth.Health <= 0)
             {
@@ -399,22 +495,57 @@ public class CombatManager : MonoBehaviour
 
     private void EndBattle(VictoryOrDefeat result)
     {
-        string msg;
-        switch (result)
+        Debug.Log($"[Combat] {result}");
+
+        StatsManager stats = StatsManager.Instance;
+        AchievementSystem achievements = AchievementSystem.Instance;
+
+        if (result == VictoryOrDefeat.Escape)
         {
-            case VictoryOrDefeat.Victory:
-                msg = "Victory!";
-                break;
-            case VictoryOrDefeat.Escape:
-                msg = "Escaped!";
-                break;
-            default:
-                msg = "Defeat!";
-                break;
+            if (stats != null) stats.AddFlee();
+            if (achievements != null) achievements.CheckFugitive(stats);
+
+            // TODO: Заменить заглушку на реальный звук
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayEscapeSound();
+
+            if (playerHealth != null) playerHealth.ExitCombat();
+            if (enemyHealth != null) enemyHealth.ClearStatusEffects();
+
+            Rigidbody playerRb = playerObject != null ? playerObject.GetComponent<Rigidbody>() : null;
+            if (playerRb != null) playerRb.isKinematic = false;
+
+            DestroyBattleGrid();
+            state = CombatState.Idle;
+
+            _combatDisabled = true;
+            Invoke(nameof(EnableCombatTrigger), 3f);
+
+            UIManager.Instance?.ForceUpdateUI();
+            Debug.Log("[Combat] Player escaped — grid destroyed, combat disabled for 3s.");
+            return;
         }
-        Debug.Log($"[Combat] {msg}");
 
         state = result == VictoryOrDefeat.Defeat ? CombatState.Defeat : CombatState.Victory;
+
+        if (result == VictoryOrDefeat.Victory)
+        {
+            if (stats != null) stats.AddWin();
+            if (achievements != null)
+            {
+                achievements.CheckFirstVictory(stats);
+                achievements.CheckWarrior(stats);
+            }
+
+            // TODO: Заменить заглушку на реальный звук
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayVictorySound();
+        }
+        else if (result == VictoryOrDefeat.Defeat)
+        {
+            if (stats != null) stats.AddDeath();
+
+            // TODO: Заменить заглушку на реальный звук
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayDefeatSound();
+        }
 
         if (result == VictoryOrDefeat.Victory && UIManager.Instance != null)
             UIManager.Instance.ShowVictoryDefeat("ПОБЕДА!", new Color(0.78f, 0.66f, 0.49f));
@@ -533,8 +664,18 @@ public class CombatManager : MonoBehaviour
         Debug.Log("[Combat] Battle started! Player's turn.");
     }
 
+    private void EnableCombatTrigger()
+    {
+        _combatDisabled = false;
+    }
+
     public void TriggerCombat()
     {
+        if (_combatDisabled)
+        {
+            Debug.Log("[Combat] Combat disabled (recent escape), ignoring trigger.");
+            return;
+        }
         if (state == CombatState.Idle)
             StartCombat();
     }
@@ -566,11 +707,51 @@ public class CombatManager : MonoBehaviour
         Debug.Log($"[Combat] Arena combat with {enemies.Count} enemies.");
     }
 
+    public void EnemyCastProjectile(Vector3 targetPosition, int damage)
+    {
+        if (enemyObject == null || playerObject == null) return;
+
+        GameObject projObj = new GameObject("FireballProjectile");
+        projObj.transform.position = enemyObject.transform.position + Vector3.up * 1.5f;
+
+        MagicProjectile projectile = projObj.AddComponent<MagicProjectile>();
+        projectile.target = playerObject.transform;
+        projectile.magicType = SpellEffect.Burn;
+        projectile.color = new Color(1f, 0.3f, 0f);
+        projectile.speed = 12f;
+
+        projectile.OnHit += () =>
+        {
+            if (playerHealth != null)
+            {
+                playerHealth.TakeDamage(damage);
+                Debug.Log($"[Combat] Fireball hits player for {damage}!");
+            }
+
+            if (playerHealth != null && playerHealth.Health <= 0)
+                EndBattle(VictoryOrDefeat.Defeat);
+        };
+    }
+
     public bool RollEvasion()
     {
         AffinitySystem aff = AffinitySystem.Instance;
         if (aff == null) return false;
         return aff.GetEvasionChance() > 0 && Random.value < aff.GetEvasionChance();
+    }
+
+    private bool CanEvade()
+    {
+        AffinitySystem aff = AffinitySystem.Instance;
+        if (aff == null) return false;
+        return aff.AgilityLevel >= 5 && aff.TacticsLevel >= 3 && Random.value < 0.2f;
+    }
+
+    private bool CanCounterattack()
+    {
+        AffinitySystem aff = AffinitySystem.Instance;
+        if (aff == null) return false;
+        return aff.AgilityLevel >= 5 && aff.TacticsLevel >= 3;
     }
 
     private void CreateBattleGrid()
@@ -590,8 +771,8 @@ public class CombatManager : MonoBehaviour
 
         Color blueFill = new Color(0, 0.4f, 1, 0.12f);
         Color redFill = new Color(1, 0.15f, 0.15f, 0.18f);
-        Color blueEdge = new Color(0, 0.4f, 1, 0.7f);
-        Color redEdge = Color.red;
+        Color blueEdge = new Color(0, 0.4f, 1, 0.35f);
+        Color redEdge = new Color(1, 0.35f, 0.35f, 0.4f);
 
         for (int x = 0; x < 10; x++)
         {
@@ -602,8 +783,8 @@ public class CombatManager : MonoBehaviour
                 GameObject cell = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 cell.name = $"Cell_{x}_{z}";
                 cell.transform.SetParent(battleGrid.transform);
-                cell.transform.localPosition = new Vector3(x, 0, z);
-                cell.transform.localScale = new Vector3(1, 0.3f, 1);
+                cell.transform.localPosition = new Vector3(x, 0.1f, z);
+                cell.transform.localScale = new Vector3(1, 0.1f, 1);
 
                 Renderer rend = cell.GetComponent<Renderer>();
                 Material mat = new Material(Shader.Find("Standard"));
@@ -616,16 +797,15 @@ public class CombatManager : MonoBehaviour
                 mat.EnableKeyword("_ALPHABLEND_ON");
                 mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
                 mat.renderQueue = 3000;
-                if (isRed)
-                {
-                    mat.EnableKeyword("_EMISSION");
-                    mat.SetColor("_EmissionColor", new Color(1f, 0.15f, 0.15f) * 0.3f);
-                }
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", isRed
+                    ? new Color(1f, 0.15f, 0.15f) * 0.25f
+                    : new Color(0f, 0.4f, 1f) * 0.25f);
                 rend.material = mat;
 
                 GameObject wire = new GameObject("Wireframe");
                 wire.transform.SetParent(cell.transform);
-                wire.transform.localPosition = new Vector3(-0.5f, 0.15f, -0.5f);
+                wire.transform.localPosition = new Vector3(-0.5f, 0.05f, -0.5f);
 
                 LineRenderer lr = wire.AddComponent<LineRenderer>();
                 lr.positionCount = 5;
@@ -636,8 +816,8 @@ public class CombatManager : MonoBehaviour
                     new Vector3(0, 0, 1),
                     new Vector3(0, 0, 0)
                 });
-                lr.startWidth = 0.03f;
-                lr.endWidth = 0.03f;
+                lr.startWidth = 0.02f;
+                lr.endWidth = 0.02f;
                 lr.material = new Material(Shader.Find("Sprites/Default"));
                 lr.startColor = isRed ? redEdge : blueEdge;
                 lr.endColor = isRed ? redEdge : blueEdge;

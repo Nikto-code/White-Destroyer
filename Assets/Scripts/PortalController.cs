@@ -48,6 +48,8 @@ public class PortalController : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.E))
             {
                 Debug.Log("[Portal] E pressed");
+                // TODO: Заменить заглушку на реальный звук
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayPortalSound();
                 if (LocationManager.Instance != null)
                 {
                     Debug.Log($"[Portal] Transition from location {requiresLocation} -> {targetLocation}");

@@ -1,0 +1,1320 @@
+fileFormatVersion: 2
+guid: 77673cdb5894c69448589385d498360e
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Finn_Idle_Front_0
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 2259
+        width: 124
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4203d84ca297a914f8049f03478f08d0
+      internalID: 885628321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 2259
+        width: 128
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29bdcda5d7e614c49bec0479713d4b6a
+      internalID: -1865723651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_2
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 2259
+        width: 124
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c45ec1993eeac5a4281c2eaa61c62480
+      internalID: -914452501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Side_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 2003
+        width: 116
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2acbbc806e87b742b046fbde7cf9f1b
+      internalID: 577240453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Side_1
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 2004
+        width: 112
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdadd0e497a2ded41b66c12db648b959
+      internalID: 484774539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Side_2
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 2002
+        width: 111
+        height: 233
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7669ab2ee0f1944bb1b1932a331b14e
+      internalID: -1911821814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Side_3
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 2004
+        width: 112
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65dc77e84c1fbd2459965e59b2d64168
+      internalID: -1316463824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Side_4
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 2004
+        width: 114
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 426cc4c1c615bef459c7e1b4464d961f
+      internalID: -1755667827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Back_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 1748
+        width: 123
+        height: 226
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9baa3959111ba0142be05d5149675e25
+      internalID: 887178826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Back_1
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 1746
+        width: 121
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b938ee1cf653064793a583f7a3c982c
+      internalID: -1979534642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Back_3
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 1746
+        width: 122
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c1b97b3d78708d46ab0ee8159638be2
+      internalID: 424675490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_0
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 1492
+        width: 142
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 495e3049abd970e4585afb6f04cce5b7
+      internalID: 1998488199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_1
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 1491
+        width: 133
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4b07768d46212946a185d8c20415fb1
+      internalID: 1053472163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_2
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 1491
+        width: 146
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01d2e6ec45401c746b3069d55f9d07ee
+      internalID: -221724433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_3
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 1491
+        width: 122
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d5503a72803d8645a5d4f39d7434964
+      internalID: -107924782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_4
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 1491
+        width: 149
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96931016a0bda7648a71baa66ff3f4c6
+      internalID: 729225033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_5
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 1491
+        width: 146
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c13a8812c1ced64c8828e1618af3a6d
+      internalID: 1483457780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_6
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 1491
+        width: 159
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 807dd43ac25adbf4cb998e7bac228bc2
+      internalID: -1169679646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Side_7
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 1491
+        width: 155
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6fc0b3b160b2664083855ec08488990
+      internalID: 1431028158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_19
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 1236
+        width: 131
+        height: 223
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92ab89b03e0b1084ab397ec1632a61bf
+      internalID: 775183170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_20
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 1236
+        width: 123
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f0b24d8b310ded499565e9667a9867b
+      internalID: 1971112994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_21
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 1236
+        width: 129
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e7a794e93004f047ab93d91a050a42f
+      internalID: 27494744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_22
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 1236
+        width: 119
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d32d138ed3f35d46afe557577b6b337
+      internalID: 1379827602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_23
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 1236
+        width: 128
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e09935f13527d014a92ce282f36d7b0d
+      internalID: 1636753600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_24
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 1236
+        width: 122
+        height: 217
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8834802a3bbf0e242a68fe4f20bfc340
+      internalID: 1589668123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_25
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 1236
+        width: 122
+        height: 217
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a659c078040d3f49b9a82d154ecb0bf
+      internalID: -1433842220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 976
+        width: 121
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f748e012152c2418790c672ce7eb38
+      internalID: 377325305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_1
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 976
+        width: 120
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d13baebeb3d56142b56e145e7bf4467
+      internalID: -1524659561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_2
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 976
+        width: 122
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b5fa1a36e904d74aacf2eb1afc877df
+      internalID: 1987132683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_3
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 976
+        width: 120
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0582a5aae681a3d4084997c32f45e170
+      internalID: -1866746020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_4
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 976
+        width: 119
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3718a69b5e79f4c4f89fb3c750651647
+      internalID: 1197717828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Walk_Front_5
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 976
+        width: 122
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78d6a725e08951a4ba957d48cae14bb7
+      internalID: -697798754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Side_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 724
+        width: 212
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f9af3a6073e05e4bb17bbcc52f321a9
+      internalID: 1951032332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Side_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 724
+        width: 176
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c778f0cfc2ae10040bf96349f66177bb
+      internalID: 1819075711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Side_2
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 722
+        width: 186
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0c0f9978a9dcd74db92679ec3cf41f7
+      internalID: -1491643837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Side_3
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 723
+        width: 169
+        height: 223
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 988f242a1df29914ab74ea72931e67f8
+      internalID: 437144111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Side_4
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 724
+        width: 175
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d317d64620938945bc235f96fe36e79
+      internalID: 1060159194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Back_0
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 465
+        width: 152
+        height: 243
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbe735d711d68b49a1c8f08b9d9cb14
+      internalID: 1829656371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Back_1
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 462
+        width: 138
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f786a0b4bc27ecc40a1217567077732a
+      internalID: 110052383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Back_2
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 462
+        width: 138
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29f50f7628fb1964ea1d48fe7f819d22
+      internalID: -1585385767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Back_3
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 467
+        width: 148
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db113d8fb9ff2274bb0ee64a4b6476f6
+      internalID: 1790299033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Back_4
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 462
+        width: 152
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118116228253f5c4992b9581db211cff
+      internalID: -1300278411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Front_0
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 211
+        width: 159
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9537bea8f993ce040847b6a416f46681
+      internalID: -771774901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Front_1
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 209
+        width: 160
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d519882fe7779ed46ad36ea379954737
+      internalID: 1957373838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Front_2
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 209
+        width: 165
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f41bc4c60fe2144f8dbb3381f556ea7
+      internalID: 1884299737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Front_3
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 207
+        width: 163
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29ebc292e74b6494f8c52f2d42170dab
+      internalID: 1246041003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Run_Front_4
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 207
+        width: 178
+        height: 226
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dba12b3ab7e232e478a3a3b413f49ebc
+      internalID: -922001176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_47
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 2260
+        width: 125
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10ee3de54bd56a940aee5920757a8903
+      internalID: 211759830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Sheet_48
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 2260
+        width: 122
+        height: 231
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b742e24ed57641649aa32e16e7f7972c
+      internalID: -1232681143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Back_2
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 1747
+        width: 128
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecda1fe8ceb0ae8408741daf5ef94b70
+      internalID: 908867279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Finn_Idle_Back_
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 1747
+        width: 134
+        height: 229
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecac46365f53d9346ad5e64f570d03bd
+      internalID: -2054946184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d6c7770044c23b84186421ddc4757d29
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceOnImport
+        value: False
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":5.0,"y":3.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Finn_Idle_Back_: -2054946184
+      Finn_Idle_Back_0: 887178826
+      Finn_Idle_Back_1: -1979534642
+      Finn_Idle_Back_2: 908867279
+      Finn_Idle_Back_3: 424675490
+      Finn_Idle_Front_0: 885628321
+      Finn_Idle_Side_0: 577240453
+      Finn_Idle_Side_1: 484774539
+      Finn_Idle_Side_2: -1911821814
+      Finn_Idle_Side_3: -1316463824
+      Finn_Idle_Side_4: -1755667827
+      Finn_Run_Back_0: 1829656371
+      Finn_Run_Back_1: 110052383
+      Finn_Run_Back_2: -1585385767
+      Finn_Run_Back_3: 1790299033
+      Finn_Run_Back_4: -1300278411
+      Finn_Run_Front_0: -771774901
+      Finn_Run_Front_1: 1957373838
+      Finn_Run_Front_2: 1884299737
+      Finn_Run_Front_3: 1246041003
+      Finn_Run_Front_4: -922001176
+      Finn_Run_Side_0: 1951032332
+      Finn_Run_Side_1: 1819075711
+      Finn_Run_Side_2: -1491643837
+      Finn_Run_Side_3: 437144111
+      Finn_Run_Side_4: 1060159194
+      Finn_Sheet_1: -1865723651
+      Finn_Sheet_19: 775183170
+      Finn_Sheet_2: -914452501
+      Finn_Sheet_20: 1971112994
+      Finn_Sheet_21: 27494744
+      Finn_Sheet_22: 1379827602
+      Finn_Sheet_23: 1636753600
+      Finn_Sheet_24: 1589668123
+      Finn_Sheet_25: -1433842220
+      Finn_Sheet_47: 211759830
+      Finn_Sheet_48: -1232681143
+      Finn_Walk_Front_0: 377325305
+      Finn_Walk_Front_1: -1524659561
+      Finn_Walk_Front_2: 1987132683
+      Finn_Walk_Front_3: -1866746020
+      Finn_Walk_Front_4: 1197717828
+      Finn_Walk_Front_5: -697798754
+      Finn_Walk_Side_0: 1998488199
+      Finn_Walk_Side_1: 1053472163
+      Finn_Walk_Side_2: -221724433
+      Finn_Walk_Side_3: -107924782
+      Finn_Walk_Side_4: 729225033
+      Finn_Walk_Side_5: 1483457780
+      Finn_Walk_Side_6: -1169679646
+      Finn_Walk_Side_7: 1431028158
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -18,6 +18,11 @@ public class HealthSystem : MonoBehaviour
     private int _frozenTurns;
     private int _empowerTurns;
     private bool _isWet;
+    private int _armor;
+    private bool _magicBlocked;
+
+    public int Armor => _armor;
+    public float StaminaCostMultiplier { get; set; } = 1f;
 
     public event Action<int> OnHealthChanged;
     public event Action<int> OnStaminaChanged;
@@ -64,44 +69,54 @@ public class HealthSystem : MonoBehaviour
         _stamina = BaseMaxStamina;
     }
 
-    private void OnEnable()
-    {
-        InvokeRepeating(nameof(RegenerateStamina), 1f, 1f);
-    }
-
-    private void OnDisable()
-    {
-        CancelInvoke(nameof(RegenerateStamina));
-    }
+    private void OnEnable() { }
+    private void OnDisable() { }
 
     public void TakeDamage(int amount)
     {
+        if (!_inCombat) return;
         if (amount <= 0) return;
-        Health = Mathf.Max(0, _health - amount);
+        int reduced = Mathf.Max(0, amount - _armor);
+        Health = Mathf.Max(0, _health - reduced);
     }
 
     public void Heal(int amount)
     {
+        if (!_inCombat) return;
         if (amount <= 0) return;
         Health = Mathf.Min(MaxHealth, _health + amount);
     }
 
     public void SpendStamina(int amount)
     {
+        if (!_inCombat) return;
         if (amount <= 0) return;
-        Stamina = Mathf.Max(0, _stamina - amount);
+        int adjusted = Mathf.RoundToInt(amount * StaminaCostMultiplier);
+        Stamina = Mathf.Max(0, _stamina - adjusted);
     }
+
+    public void SetArmor(int value) { _armor = Mathf.Max(0, value); }
+    public int GetArmor() => _armor;
+    public void SetMagicBlocked(bool blocked) { _magicBlocked = blocked; }
+    public bool IsMagicBlocked() => _magicBlocked;
 
     public void EnterCombat()
     {
         InCombat = true;
         ClearStatusEffects();
+        CancelInvoke(nameof(RegenerateStamina));
+        InvokeRepeating(nameof(RegenerateStamina), 1f, 1f);
     }
 
     public void ExitCombat()
     {
         InCombat = false;
+        CancelInvoke(nameof(RegenerateStamina));
         ClearStatusEffects();
+        _health = MaxHealth;
+        OnHealthChanged?.Invoke(_health);
+        _stamina = MaxStamina;
+        OnStaminaChanged?.Invoke(_stamina);
     }
 
     public void ClearStatusEffects()
@@ -123,7 +138,15 @@ public class HealthSystem : MonoBehaviour
         }
         if (_weakenTurns > 0) _weakenTurns--;
         if (_frozenTurns > 0) _frozenTurns--;
-        if (_empowerTurns > 0) _empowerTurns--;
+        if (_empowerTurns > 0)
+        {
+            _empowerTurns--;
+            if (_empowerTurns == 0)
+            {
+                TakeDamage(10);
+                Debug.Log("[HealthSystem] Empower expired, lost 10 HP!");
+            }
+        }
     }
 
     private void SetHealth(int value)
@@ -162,7 +185,7 @@ public class HealthSystem : MonoBehaviour
 
     private void RegenerateStamina()
     {
-        if (InCombat) return;
+        if (!InCombat) return;
         if (_stamina < MaxStamina)
             Stamina = Mathf.Min(MaxStamina, _stamina + 10);
     }

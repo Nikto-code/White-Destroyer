@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\ArenaTrigger.cs" />
+    <Compile Include="Assets\Scripts\NPC.cs" />
     <Compile Include="Assets\Scripts\HealthSystem.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\ShotQualityBasedOnSplineCartPosition.cs" />
     <Compile Include="Assets\Scripts\LocationManager.cs" />
@@ -70,13 +71,19 @@
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\SimplePlayerAnimator.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\LookAtTarget.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\FlyAround.cs" />
+    <Compile Include="Assets\Scripts\ArmorSystem.cs" />
+    <Compile Include="Assets\Scripts\AchievementSystem.cs" />
+    <Compile Include="Assets\Scripts\MagicProjectile.cs" />
     <Compile Include="Assets\Scripts\AudioManager.cs" />
+    <Compile Include="Assets\Scripts\StatsManager.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Input System Samples\Split Screen Multiplayer\ConstantOrbitalRotation.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Input System Samples\Split Screen Multiplayer\CustomInputHandler.cs" />
+    <Compile Include="Assets\Scripts\FireReptileAI.cs" />
     <Compile Include="Assets\Scripts\PlayerController.cs" />
     <Compile Include="Assets\Scripts\SpellSystem.cs" />
     <Compile Include="Assets\Scripts\UIManager.cs" />
     <Compile Include="Assets\Scripts\SettingsManager.cs" />
+    <Compile Include="Assets\Scripts\SpriteDirectionController.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\MixCamerasBasedOnSpeed.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\Magnet.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\SimplePlayerAimController.cs" />
@@ -94,10 +101,13 @@
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\EarlyLookAtCustomBlender.cs" />
     <Compile Include="Assets\Scripts\AffinitySystem.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\PerspectiveToOrthoCustomBlender.cs" />
+    <Compile Include="Assets\Scripts\WeaponSystem.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\SimplePlayerController2D.cs" />
+    <Compile Include="Assets\Scripts\ComboSystem.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\SamplesDynamicUI.cs" />
     <Compile Include="Assets\Scripts\InputManager.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\SimplePlayerOnSurface.cs" />
+    <Compile Include="Assets\Scripts\DialogueManager.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\DampedTracker.cs" />
     <Compile Include="Assets\Scripts\IsometricCamera.cs" />
     <Compile Include="Assets\Scripts\GameEndingManager.cs" />
@@ -107,6 +117,7 @@
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\RigidbodyInterpolationSetter.cs" />
     <Compile Include="Assets\Scripts\PauseMenuManager.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\LockPosZ.cs" />
+    <Compile Include="Assets\Scripts\Billboard.cs" />
     <Compile Include="Assets\Scripts\CombatManager.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\FadeOutShaderController.cs" />
     <Compile Include="Assets\Samples\Cinemachine\3.1.7\Shared Assets\Scripts\ExpandingAimReticle.cs" />
@@ -1238,6 +1249,10 @@
     </Reference>
     <Reference Include="Unity.TextMeshPro.Editor">
       <HintPath>Library\ScriptAssemblies\Unity.TextMeshPro.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.2D.Sprite.Editor">
+      <HintPath>Library\ScriptAssemblies\Unity.2D.Sprite.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.VisualScripting.Flow.Editor">

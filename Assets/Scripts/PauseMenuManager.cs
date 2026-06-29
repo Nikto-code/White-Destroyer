@@ -12,20 +12,28 @@ public class PauseMenuManager : MonoBehaviour
     private GameObject overlayPanel;
     private GameObject pausePanel;
     private GameObject settingsPanel;
+    private string _rebindingAction;
+    private Text _rebindingKeyText;
+    private static readonly string[] RebindActions = {
+        "MoveForward", "MoveBack", "MoveLeft", "MoveRight",
+        "Attack", "Interact", "Pause",
+        "Spell1", "Spell2", "Spell3", "Spell4", "Spell5"
+    };
 
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
 
-        _serifFont = Font.CreateDynamicFontFromOSFont("Times New Roman", 32);
-        if (_serifFont == null) _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        ForceWhiteText();
     }
 
     private void Start()
     {
         SetupCanvas();
         CreateUI();
+        ForceWhiteText();
     }
 
     private void SetupCanvas()
@@ -100,40 +108,65 @@ public class PauseMenuManager : MonoBehaviour
 
     private void CreateSettingsUI(Transform parent, Font font)
     {
-        CreateText(parent, "SettingsTitle", 0, 300, 500, 70, 52,
+        CreateText(parent, "SettingsTitle", 0, 300, 500, 70, 48,
             "НАСТРОЙКИ", TextAnchor.MiddleCenter, FontStyle.Bold, font);
 
-        CreateLabel(parent, "--- АУДИО ---", 30, -400, 230, font);
-        CreateSlider(parent, "Master Volume", -400, 180, 280, font,
+        CreateLabel(parent, "--- АУДИО ---", 28, -100, 230, font);
+        CreateSlider(parent, "Master Volume", -100, 180, 280, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.masterVolume : 1f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetMasterVolume(v); });
-        CreateSlider(parent, "Music Volume", -400, 130, 280, font,
+        CreateSlider(parent, "Music Volume", -100, 130, 280, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.musicVolume : 0.8f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetMusicVolume(v); });
-        CreateSlider(parent, "SFX Volume", -400, 80, 280, font,
+        CreateSlider(parent, "SFX Volume", -100, 80, 280, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.sfxVolume : 0.8f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetSFXVolume(v); });
 
-        CreateLabel(parent, "--- ГРАФИКА ---", 30, 100, 230, font);
-        CreateResolutionDropdown(parent, "Разрешение", 100, 180, font);
-        CreateToggle(parent, "Полный экран", 100, 130, font,
+        CreateLabel(parent, "--- ГРАФИКА ---", 28, 100, 230, font);
+        CreateResolutionDropdown(parent, "Resolution", 100, 180, font);
+        CreateToggle(parent, "Fullscreen", 100, 130, font,
             SettingsManager.Instance != null && SettingsManager.Instance.fullscreen,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetFullscreen(v); });
-        CreateQualityDropdown(parent, "Качество", 100, 80, font);
+        CreateQualityDropdown(parent, "Quality", 100, 80, font);
         CreateToggle(parent, "VSync", 100, 30, font,
             SettingsManager.Instance != null && SettingsManager.Instance.vsyncEnabled,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetVSync(v); });
 
-        CreateLabel(parent, "--- УПРАВЛЕНИЕ ---", 30, -150, -60, font);
-        CreateText(parent, "ControlsText", 0, -180, 800, 200, 28,
-            "W A S D  — Передвижение\n" +
-            "Space    — Атака (в бою)\n" +
-            "E        — Взаимодействие / Побег\n" +
-            "1 2 3 4 5 — Заклинания\n" +
-            "Esc      — Пауза",
-            TextAnchor.UpperLeft, FontStyle.Normal, font);
+        CreateLabel(parent, "--- УПРАВЛЕНИЕ ---", 28, -150, -60, font);
+        var controlGroups = new (string display, string primaryAction)[]
+        {
+            ("WASD — Передвижение",        "MoveForward"),
+            ("Space — Атака",              "Attack"),
+            ("E — Взаимодействие / Побег", "Interact"),
+            ("1-5 — Заклинания",           "Spell1"),
+            ("Esc — Пауза",                "Pause")
+        };
+        float y = 60;
+        foreach (var (display, primaryAction) in controlGroups)
+        {
+            string action = primaryAction;
+            string currentKey = KeyBindings.GetKey(action).ToString();
+
+            CreateText(parent, "Lbl_" + action, -260, y, 280, 30, 28,
+                display, TextAnchor.MiddleRight, FontStyle.Bold, _serifFont);
+
+            Text keyText = CreateText(parent, "Key_" + action, 40, y, 120, 30, 28,
+                currentKey, TextAnchor.MiddleCenter, FontStyle.Bold, _serifFont).GetComponent<Text>();
+            keyText.color = new Color(1f, 1f, 1f, 1f);
+
+            CreateSettingsButton(parent, "Change_" + action, 180, y, 130, 32,
+                "Change", () =>
+                {
+                    _rebindingAction = action;
+                    _rebindingKeyText = keyText;
+                    keyText.text = "...";
+                });
+
+            y -= 50;
+        }
 
         CreatePauseStyledButton(parent, "Назад", 0, -320, () => ShowPause());
+        ForceWhiteText();
     }
 
     private void CreateLabel(Transform parent, string text, int size, float x, float y, Font font)
@@ -153,7 +186,7 @@ public class PauseMenuManager : MonoBehaviour
         t.font = font;
         t.fontStyle = FontStyle.Bold;
         t.alignment = TextAnchor.MiddleLeft;
-        t.color = new Color(0.78f, 0.66f, 0.49f);
+        t.color = new Color(1f, 1f, 1f, 1f);
     }
 
     private void CreatePauseStyledButton(Transform parent, string label, int x, int y,
@@ -196,7 +229,7 @@ public class PauseMenuManager : MonoBehaviour
         txt.fontSize = 32;
         txt.font = font;
         txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = new Color(0.91f, 0.91f, 0.91f);
+        txt.color = new Color(1f, 1f, 1f, 1f);
 
         Button btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
@@ -223,10 +256,10 @@ public class PauseMenuManager : MonoBehaviour
         t.text = text;
         t.resizeTextForBestFit = false;
         t.fontSize = size;
-        t.font = font;
+        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         t.fontStyle = style;
         t.alignment = align;
-        t.color = new Color(0.91f, 0.91f, 0.91f);
+        t.color = new Color(1f, 1f, 1f, 1f);
         t.supportRichText = true;
         return go;
     }
@@ -262,7 +295,7 @@ public class PauseMenuManager : MonoBehaviour
         lt.fontSize = 28;
         lt.font = font;
         lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
+        lt.color = new Color(1f, 1f, 1f, 1f);
 
         GameObject fillArea = new GameObject("FillArea", typeof(RectTransform));
         fillArea.transform.SetParent(go.transform, false);
@@ -287,7 +320,7 @@ public class PauseMenuManager : MonoBehaviour
         RectTransform hrt = handle.GetComponent<RectTransform>();
         hrt.sizeDelta = new Vector2(20, 20);
         slider.handleRect = hrt;
-        handle.GetComponent<Image>().color = new Color(0.91f, 0.91f, 0.91f);
+        handle.GetComponent<Image>().color = new Color(1f, 1f, 1f, 1f);
 
         GameObject valGO = new GameObject("Value", typeof(RectTransform), typeof(Text));
         valGO.transform.SetParent(go.transform, false);
@@ -303,7 +336,7 @@ public class PauseMenuManager : MonoBehaviour
         vt.fontSize = 28;
         vt.font = font;
         vt.alignment = TextAnchor.MiddleLeft;
-        vt.color = new Color(0.91f, 0.91f, 0.91f);
+        vt.color = new Color(1f, 1f, 1f, 1f);
 
         slider.onValueChanged.AddListener(v =>
         {
@@ -353,7 +386,7 @@ public class PauseMenuManager : MonoBehaviour
         capText.fontSize = 28;
         capText.font = font;
         capText.alignment = TextAnchor.MiddleLeft;
-        capText.color = new Color(0.91f, 0.91f, 0.91f);
+        capText.color = new Color(1f, 1f, 1f, 1f);
         capText.text = options[currentIndex];
         dd.captionText = capText;
 
@@ -380,7 +413,7 @@ public class PauseMenuManager : MonoBehaviour
         lt.fontSize = 28;
         lt.font = font;
         lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
+        lt.color = new Color(1f, 1f, 1f, 1f);
 
         GameObject arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Text));
         arrow.transform.SetParent(go.transform, false);
@@ -396,7 +429,7 @@ public class PauseMenuManager : MonoBehaviour
         at.fontSize = 28;
         at.font = font;
         at.alignment = TextAnchor.MiddleCenter;
-        at.color = new Color(0.91f, 0.91f, 0.91f);
+        at.color = new Color(1f, 1f, 1f, 1f);
     }
 
     private void CreateQualityDropdown(Transform parent, string label, float x, float y, Font font)
@@ -428,7 +461,7 @@ public class PauseMenuManager : MonoBehaviour
         capText.fontSize = 28;
         capText.font = font;
         capText.alignment = TextAnchor.MiddleLeft;
-        capText.color = new Color(0.91f, 0.91f, 0.91f);
+        capText.color = new Color(1f, 1f, 1f, 1f);
         capText.text = qualityNames[dd.value];
         dd.captionText = capText;
 
@@ -454,7 +487,7 @@ public class PauseMenuManager : MonoBehaviour
         lt.fontSize = 28;
         lt.font = font;
         lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
+        lt.color = new Color(1f, 1f, 1f, 1f);
 
         GameObject arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Text));
         arrow.transform.SetParent(go.transform, false);
@@ -470,7 +503,7 @@ public class PauseMenuManager : MonoBehaviour
         at.fontSize = 28;
         at.font = font;
         at.alignment = TextAnchor.MiddleCenter;
-        at.color = new Color(0.91f, 0.91f, 0.91f);
+        at.color = new Color(1f, 1f, 1f, 1f);
     }
 
     private RectTransform CreateDropdownTemplate(Transform parent, Font font)
@@ -524,7 +557,7 @@ public class PauseMenuManager : MonoBehaviour
         itemText.fontSize = 26;
         itemText.font = font;
         itemText.alignment = TextAnchor.MiddleLeft;
-        itemText.color = new Color(0.91f, 0.91f, 0.91f);
+        itemText.color = new Color(1f, 1f, 1f, 1f);
 
         Toggle toggle = item.GetComponent<Toggle>();
         toggle.targetGraphic = itemLabel.GetComponent<Text>();
@@ -585,13 +618,82 @@ public class PauseMenuManager : MonoBehaviour
         lt.fontSize = 28;
         lt.font = font;
         lt.alignment = TextAnchor.MiddleLeft;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
+        lt.color = new Color(1f, 1f, 1f, 1f);
     }
 
     private void Update()
     {
+        if (_rebindingAction != null)
+        {
+            KeyCode? newKey = KeyBindings.ListenForKey();
+            if (newKey.HasValue)
+            {
+                KeyBindings.SetKey(_rebindingAction, newKey.Value);
+                if (_rebindingKeyText != null)
+                    _rebindingKeyText.text = newKey.Value.ToString();
+                _rebindingAction = null;
+                _rebindingKeyText = null;
+            }
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) return;
             TogglePause();
+        }
+    }
+
+    private void CreateSettingsButton(Transform parent, string name, float x, float y, float w, float h,
+        string text, UnityEngine.Events.UnityAction action)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1);
+        rt.anchorMax = new Vector2(0.5f, 1);
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.sizeDelta = new Vector2(w, h);
+
+        Image img = go.GetComponent<Image>();
+        img.color = new Color(0.2f, 0.2f, 0.25f, 1f);
+
+        GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        lbl.transform.SetParent(go.transform, false);
+        RectTransform lrt = lbl.GetComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero;
+        lrt.offsetMax = Vector2.zero;
+
+        Text txt = lbl.GetComponent<Text>();
+        txt.text = text;
+        txt.resizeTextForBestFit = false;
+        txt.fontSize = 20;
+        txt.font = _serifFont;
+        txt.alignment = TextAnchor.MiddleCenter;
+        txt.color = new Color(1f, 1f, 1f, 1f);
+
+        Button btn = go.GetComponent<Button>();
+        btn.targetGraphic = img;
+        btn.onClick.AddListener(action);
+        ColorBlock cb = btn.colors;
+        cb.normalColor = new Color(0.2f, 0.2f, 0.25f, 1f);
+        cb.highlightedColor = new Color(0.4f, 0.4f, 0.5f, 1f);
+        cb.pressedColor = new Color(0.1f, 0.1f, 0.15f, 1f);
+        btn.colors = cb;
+    }
+
+    private void ForceWhiteText()
+    {
+        Text[] allTexts = GetComponentsInChildren<Text>(true);
+        foreach (Text t in allTexts)
+        {
+            t.color = new Color(1f, 1f, 1f, 1f);
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize = 28;
+            t.resizeTextForBestFit = false;
+        }
     }
 
     public void TogglePause()
@@ -607,6 +709,8 @@ public class PauseMenuManager : MonoBehaviour
         Time.timeScale = 0f;
         overlayPanel.SetActive(true);
         ShowPause();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     public void Resume()
@@ -615,6 +719,8 @@ public class PauseMenuManager : MonoBehaviour
         isPaused = false;
         Time.timeScale = 1f;
         overlayPanel.SetActive(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void ShowPause()
@@ -706,7 +812,11 @@ public class PauseMenuManager : MonoBehaviour
                 hs.SetStaminaDirect(data.playerStamina);
             }
             PlayerController pc = player.GetComponent<PlayerController>();
-            if (pc != null) pc.SnapToGrid();
+            if (pc != null)
+            {
+                pc.SnapToGrid();
+                pc.ReassignAnimator();
+            }
         }
 
         if (AffinitySystem.Instance != null)

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using System.Collections.Generic;
 
 public class MainMenuManager : MonoBehaviour
@@ -8,24 +9,25 @@ public class MainMenuManager : MonoBehaviour
     private Font _serifFont;
     private GameObject mainPanel;
     private GameObject settingsPanel;
-    private GameObject[] tabPanels = new GameObject[3];
-    private Text[] tabTexts = new Text[3];
-    private int activeTab;
+    private bool _settingsCreated;
+    private string _rebindingAction;
+    private Text _rebindingKeyText;
 
     private void Awake()
     {
-        _serifFont = Font.CreateDynamicFontFromOSFont("Times New Roman", 32);
-        if (_serifFont == null) _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         SetupCanvas();
         EnsureMainCamera();
         CreateUI();
+        ForceWhiteText();
     }
 
     private void Start()
     {
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        ForceWhiteText();
     }
 
     private void SetupCanvas()
@@ -88,13 +90,15 @@ public class MainMenuManager : MonoBehaviour
         titleText.font = font;
         titleText.fontStyle = FontStyle.Bold;
         titleText.alignment = TextAnchor.MiddleCenter;
-        titleText.color = new Color(0.78f, 0.66f, 0.49f);
+        titleText.color = new Color(1f, 1f, 1f, 1f);
         titleText.supportRichText = true;
 
         CreateStyledButton(mainPanel.transform, "Новая игра", 0, 100, () => OnNewGame());
         CreateStyledButton(mainPanel.transform, "Загрузить", 0, 20, () => OnLoadGame());
         CreateStyledButton(mainPanel.transform, "Настройки", 0, -60, () => ShowSettings());
         CreateStyledButton(mainPanel.transform, "Выйти", 0, -140, () => OnQuit());
+
+        CreateStatsDisplay(mainPanel.transform, font);
 
         settingsPanel = new GameObject("SettingsPanel", typeof(RectTransform));
         settingsPanel.transform.SetParent(transform, false);
@@ -105,9 +109,8 @@ public class MainMenuManager : MonoBehaviour
         spRT.offsetMax = Vector2.zero;
         Image spImg = settingsPanel.AddComponent<Image>();
         spImg.color = new Color(0.06f, 0.03f, 0.1f, 0.97f);
-        settingsPanel.SetActive(false);
 
-        CreateSettingsUI(settingsPanel.transform, font);
+        settingsPanel.SetActive(false);
 
         if (FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
         {
@@ -121,93 +124,360 @@ public class MainMenuManager : MonoBehaviour
 
     private void CreateSettingsUI(Transform parent, Font font)
     {
-        CreateCenteredText(parent, "SettingsTitle", 0, 490, 500, 70, 52,
+        Canvas.ForceUpdateCanvases();
+        CreateCenteredText(parent, "SettingsTitle", 0, 480, 500, 70, 48,
             "НАСТРОЙКИ", TextAnchor.MiddleCenter, FontStyle.Bold, font);
 
-        string[] tabNames = { "Аудио", "Графика", "Управление" };
-        for (int i = 0; i < 3; i++)
-        {
-            int idx = i;
-            float x = (i - 1) * 260;
-            GameObject btnGO = CreateCenteredTabButton(parent, tabNames[i], x, 440, () => SetActiveTab(idx));
-            tabTexts[i] = btnGO.GetComponentInChildren<Text>();
-        }
+        float y = 400;
 
-        for (int i = 0; i < 3; i++)
-        {
-            tabPanels[i] = new GameObject("TabPanel_" + tabNames[i], typeof(RectTransform));
-            tabPanels[i].transform.SetParent(parent, false);
-            RectTransform rtt = tabPanels[i].GetComponent<RectTransform>();
-            rtt.anchorMin = Vector2.zero;
-            rtt.anchorMax = Vector2.one;
-            rtt.offsetMin = Vector2.zero;
-            rtt.offsetMax = Vector2.zero;
-            tabPanels[i].SetActive(false);
-        }
+        CreateCenteredText(parent, "Section_Audio", 0, y, 300, 40, 28,
+            "——— АУДИО ———", TextAnchor.MiddleCenter, FontStyle.Bold, font);
+        y -= 55;
 
-        Transform audioTab = tabPanels[0].transform;
-        CreateCenteredSlider(audioTab, "Master Volume", -400, 80, 400, font,
+        BuildSlider(parent, "Master Volume", y, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.masterVolume : 1f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetMasterVolume(v); });
-        CreateCenteredSlider(audioTab, "Music Volume", -400, 20, 400, font,
+        y -= 55;
+        BuildSlider(parent, "Music Volume", y, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.musicVolume : 0.8f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetMusicVolume(v); });
-        CreateCenteredSlider(audioTab, "SFX Volume", -400, -40, 400, font,
+        y -= 55;
+        BuildSlider(parent, "SFX Volume", y, font,
             SettingsManager.Instance != null ? SettingsManager.Instance.sfxVolume : 0.8f,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetSFXVolume(v); });
+        y -= 80;
 
-        Transform graphicsTab = tabPanels[1].transform;
-        CreateCenteredResolutionDropdown(graphicsTab, "Resolution", -300, 80, font);
-        CreateCenteredToggle(graphicsTab, "Fullscreen", -300, 20, font,
+        CreateCenteredText(parent, "Section_Graphics", 0, y, 300, 40, 28,
+            "——— ГРАФИКА ———", TextAnchor.MiddleCenter, FontStyle.Bold, font);
+        y -= 55;
+
+        BuildDropdown(parent, "Resolution", y, font);
+        y -= 55;
+        BuildToggle(parent, "Fullscreen", y, font,
             SettingsManager.Instance != null && SettingsManager.Instance.fullscreen,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetFullscreen(v); });
-        CreateCenteredQualityDropdown(graphicsTab, "Quality", -300, -40, font);
-        CreateCenteredToggle(graphicsTab, "VSync", -300, -100, font,
+        y -= 55;
+        BuildQuality(parent, "Quality", y, font);
+        y -= 55;
+        BuildToggle(parent, "VSync", y, font,
             SettingsManager.Instance != null && SettingsManager.Instance.vsyncEnabled,
             v => { if (SettingsManager.Instance != null) SettingsManager.Instance.SetVSync(v); });
+        y -= 80;
 
-        Transform controlsTab = tabPanels[2].transform;
-        string[] controlLines = {
-            "WASD — Передвижение",
-            "Space — Атака",
-            "E — Взаимодействие / Побег",
-            "1-5 — Заклинания",
-            "Esc — Пауза"
-        };
-        float lineY = 120;
-        foreach (string line in controlLines)
+        CreateCenteredText(parent, "Section_Controls", 0, y, 300, 40, 28,
+            "——— УПРАВЛЕНИЕ ———", TextAnchor.MiddleCenter, FontStyle.Bold, font);
+        y -= 55;
+
+        var controlGroups = new (string display, string primaryAction)[]
         {
-            GameObject bgLine = new GameObject("ControlBg_" + line, typeof(RectTransform), typeof(Image));
-            bgLine.transform.SetParent(controlsTab, false);
-            RectTransform brt = bgLine.GetComponent<RectTransform>();
-            brt.anchorMin = new Vector2(0.5f, 1);
-            brt.anchorMax = new Vector2(0.5f, 1);
-            brt.anchoredPosition = new Vector2(0, lineY);
-            brt.sizeDelta = new Vector2(620, 40);
-            bgLine.GetComponent<Image>().color = new Color(0.06f, 0.03f, 0.09f, 0.5f);
+            ("WASD — Передвижение",        "MoveForward"),
+            ("Space — Атака",              "Attack"),
+            ("E — Взаимодействие / Побег", "Interact"),
+            ("1-5 — Заклинания",           "Spell1"),
+            ("Esc — Пауза",                "Pause")
+        };
+        foreach (var (display, primaryAction) in controlGroups)
+        {
+            string action = primaryAction;
 
-            CreateCenteredText(controlsTab, "ControlLine", 0, lineY, 600, 36, 30,
-                line, TextAnchor.MiddleCenter, FontStyle.Bold, font);
-            lineY -= 50;
+            CreateCenteredText(parent, "Lbl_" + action, -240, y, 260, 30, 28,
+                display, TextAnchor.MiddleRight, FontStyle.Bold, font);
+
+            Text keyText = CreateCenteredText(parent, "Key_" + action, 0, y, 100, 30, 28,
+                KeyBindings.GetKey(action).ToString(), TextAnchor.MiddleCenter, FontStyle.Bold, font).GetComponent<Text>();
+
+            CreateCenteredButton(parent, "Change_" + action, 120, y, 120, 32,
+                "Change", () =>
+                {
+                    _rebindingAction = action;
+                    _rebindingKeyText = keyText;
+                    keyText.text = "...";
+                });
+
+            y -= 50;
         }
 
-        CreateStyledButton(parent, "Назад", 0, -440, () => ShowMain());
+        y -= 30;
 
-        SetActiveTab(0);
+        CreateStyledButton(parent, "Назад", 0, y, () => ShowMain());
+
+        // DEBUG: duplicate controls at the end with size verification
+        Debug.Log("=== CreateSettingsUI children check ===");
+        for (int ci = 0; ci < parent.childCount; ci++)
+        {
+            var c = parent.GetChild(ci);
+            var crt = c.GetComponent<RectTransform>();
+            var txt = c.GetComponent<Text>();
+            var img = c.GetComponent<Image>();
+            Debug.Log(string.Format("  [{0}] {1}: pos=({2:F1},{3:F1}) size=({4:F1},{5:F1}) txt={6} img={7}",
+                ci, c.name,
+                crt.anchoredPosition.x, crt.anchoredPosition.y,
+                crt.sizeDelta.x, crt.sizeDelta.y,
+                txt != null ? "'" + txt.text + "'" : "null",
+                img != null ? img.color.ToString() : "null"
+            ));
+        }
+
+        CreateCenteredText(parent, "DEBUG_Lbl", -340, 345, 160, 28, 28,
+            "LATE LABEL", TextAnchor.MiddleRight, FontStyle.Bold, _serifFont);
+        GameObject debugTrack = new GameObject("DEBUG_Track", typeof(RectTransform), typeof(Image));
+        debugTrack.transform.SetParent(parent, false);
+        RectTransform debugTRT = debugTrack.GetComponent<RectTransform>();
+        debugTRT.anchorMin = new Vector2(0.5f, 0.5f);
+        debugTRT.anchorMax = new Vector2(0.5f, 0.5f);
+        debugTRT.anchoredPosition = new Vector2(-140, 345);
+        debugTRT.sizeDelta = new Vector2(200, 20);
+        debugTrack.GetComponent<Image>().color = Color.yellow;
+
+        GameObject dbg = new GameObject("DEBUG_Img", typeof(RectTransform), typeof(Image));
+        dbg.transform.SetParent(parent, false);
+        RectTransform drt = dbg.GetComponent<RectTransform>();
+        drt.anchorMin = new Vector2(0.5f, 0.5f);
+        drt.anchorMax = new Vector2(0.5f, 0.5f);
+        drt.anchoredPosition = new Vector2(0, 0);
+        drt.sizeDelta = new Vector2(60, 60);
+        dbg.GetComponent<Image>().color = Color.magenta;
+
+        GameObject dbt = new GameObject("DEBUG_Text", typeof(RectTransform), typeof(Text));
+        dbt.transform.SetParent(parent, false);
+        RectTransform dtrt = dbt.GetComponent<RectTransform>();
+        dtrt.anchorMin = new Vector2(0.5f, 0.5f);
+        dtrt.anchorMax = new Vector2(0.5f, 0.5f);
+        dtrt.anchoredPosition = new Vector2(0, -80);
+        dtrt.sizeDelta = new Vector2(300, 40);
+        Text dtxt = dbt.GetComponent<Text>();
+        dtxt.text = "DEBUG TEXT IN CreateSettingsUI";
+        dtxt.fontSize = 28;
+        dtxt.font = _serifFont;
+        dtxt.color = Color.cyan;
+        dtxt.alignment = TextAnchor.MiddleCenter;
+
+        // ForceWhiteText(); // DISABLED for debugging
+        Canvas.ForceUpdateCanvases();
     }
 
-    private void SetActiveTab(int index)
+    private void BuildSlider(Transform parent, string label, float y, Font font,
+        float initialValue, UnityEngine.Events.UnityAction<float> onChanged)
     {
-        activeTab = index;
-        for (int i = 0; i < tabPanels.Length; i++)
+        CreateCenteredText(parent, "Lbl_" + label, -340, y, 160, 28, 28,
+            label, TextAnchor.MiddleRight, FontStyle.Bold, font);
+
+        GameObject trackGO = new GameObject("Track_" + label, typeof(RectTransform), typeof(Image));
+        trackGO.transform.SetParent(parent, false);
+        RectTransform trt = trackGO.GetComponent<RectTransform>();
+        trt.anchorMin = new Vector2(0.5f, 0.5f);
+        trt.anchorMax = new Vector2(0.5f, 0.5f);
+        trt.anchoredPosition = new Vector2(-140, y);
+        trt.sizeDelta = new Vector2(200, 20);
+        Image trackImg = trackGO.GetComponent<Image>();
+        trackImg.color = new Color(0.15f, 0.15f, 0.15f, 1f);
+
+        GameObject fillGO = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+        fillGO.transform.SetParent(trackGO.transform, false);
+        RectTransform frt = fillGO.GetComponent<RectTransform>();
+        frt.anchorMin = Vector2.zero;
+        frt.anchorMax = new Vector2(initialValue, 1f);
+        frt.offsetMin = Vector2.zero;
+        frt.offsetMax = Vector2.zero;
+        fillGO.GetComponent<Image>().color = new Color(0.78f, 0.66f, 0.49f, 1f);
+
+        GameObject valGO = new GameObject("Value", typeof(RectTransform), typeof(Text));
+        valGO.transform.SetParent(parent, false);
+        RectTransform vrt = valGO.GetComponent<RectTransform>();
+        vrt.anchorMin = new Vector2(0.5f, 0.5f);
+        vrt.anchorMax = new Vector2(0.5f, 0.5f);
+        vrt.anchoredPosition = new Vector2(120, y);
+        vrt.sizeDelta = new Vector2(60, 28);
+        Text vt = valGO.GetComponent<Text>();
+        vt.text = Mathf.RoundToInt(initialValue * 100) + "%";
+        vt.fontSize = 28;
+        vt.font = font;
+        vt.fontStyle = FontStyle.Bold;
+        vt.alignment = TextAnchor.MiddleLeft;
+        vt.color = Color.white;
+
+        SliderInput si = trackGO.AddComponent<SliderInput>();
+        si.fillRect = frt;
+        si.valueText = vt;
+        si.minValue = 0f;
+        si.maxValue = 1f;
+        si.onValueChanged = v => { vt.text = Mathf.RoundToInt(v * 100) + "%"; onChanged(v); };
+    }
+
+    private void BuildDropdown(Transform parent, string label, float y, Font font)
+    {
+        CreateCenteredText(parent, "Lbl_" + label, -340, y, 160, 28, 28,
+            label, TextAnchor.MiddleRight, FontStyle.Bold, font);
+
+        Resolution[] resolutions = Screen.resolutions;
+        List<string> options = new List<string>();
+        int currentIndex = 0;
+        int savedW = PlayerPrefs.GetInt("ResolutionWidth", Screen.currentResolution.width);
+        int savedH = PlayerPrefs.GetInt("ResolutionHeight", Screen.currentResolution.height);
+        for (int i = 0; i < resolutions.Length; i++)
         {
-            tabPanels[i].SetActive(i == index);
-            if (tabTexts[i] != null)
-                tabTexts[i].color = Color.white;
+            options.Add(resolutions[i].width + " x " + resolutions[i].height);
+            if (resolutions[i].width == savedW && resolutions[i].height == savedH) currentIndex = i;
+        }
+
+        GameObject ddGO = new GameObject("DD_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+        ddGO.transform.SetParent(parent, false);
+        RectTransform drt = ddGO.GetComponent<RectTransform>();
+        drt.anchorMin = new Vector2(0.5f, 0.5f);
+        drt.anchorMax = new Vector2(0.5f, 0.5f);
+        drt.anchoredPosition = new Vector2(-140, y);
+        drt.sizeDelta = new Vector2(200, 30);
+        ddGO.GetComponent<Image>().color = new Color(0.15f, 0.15f, 0.15f, 1f);
+
+        GameObject capGO = new GameObject("Caption", typeof(RectTransform), typeof(Text));
+        capGO.transform.SetParent(ddGO.transform, false);
+        RectTransform captRT = capGO.GetComponent<RectTransform>();
+        captRT.anchorMin = Vector2.zero;
+        captRT.anchorMax = Vector2.one;
+        captRT.offsetMin = new Vector2(10, 0);
+        captRT.offsetMax = Vector2.zero;
+        Text capText = capGO.GetComponent<Text>();
+        capText.fontSize = 28;
+        capText.font = font;
+        capText.fontStyle = FontStyle.Bold;
+        capText.alignment = TextAnchor.MiddleLeft;
+        capText.color = Color.white;
+        capText.text = options[currentIndex];
+
+        Button btn = ddGO.GetComponent<Button>();
+        int[] resW = new int[resolutions.Length];
+        int[] resH = new int[resolutions.Length];
+        for (int i = 0; i < resolutions.Length; i++) { resW[i] = resolutions[i].width; resH[i] = resolutions[i].height; }
+        int idx = currentIndex;
+        btn.onClick.AddListener(() =>
+        {
+            idx = (idx + 1) % options.Count;
+            capText.text = options[idx];
+            if (SettingsManager.Instance != null)
+                SettingsManager.Instance.SetResolution(resW[idx], resH[idx]);
+        });
+    }
+
+    private void BuildToggle(Transform parent, string label, float y, Font font,
+        bool initialValue, UnityEngine.Events.UnityAction<bool> onChanged)
+    {
+        CreateCenteredText(parent, "Lbl_" + label, -340, y, 160, 28, 28,
+            label, TextAnchor.MiddleRight, FontStyle.Bold, font);
+
+        GameObject tglGO = new GameObject("Tgl_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+        tglGO.transform.SetParent(parent, false);
+        RectTransform trt = tglGO.GetComponent<RectTransform>();
+        trt.anchorMin = new Vector2(0.5f, 0.5f);
+        trt.anchorMax = new Vector2(0.5f, 0.5f);
+        trt.anchoredPosition = new Vector2(-140, y);
+        trt.sizeDelta = new Vector2(28, 28);
+        Image bgImg = tglGO.GetComponent<Image>();
+        bgImg.color = new Color(0.15f, 0.15f, 0.15f, 1f);
+
+        GameObject checkGO = new GameObject("Checkmark", typeof(RectTransform), typeof(Image));
+        checkGO.transform.SetParent(tglGO.transform, false);
+        RectTransform crt = checkGO.GetComponent<RectTransform>();
+        crt.anchorMin = Vector2.zero;
+        crt.anchorMax = Vector2.one;
+        crt.offsetMin = new Vector2(4, 4);
+        crt.offsetMax = new Vector2(-4, -4);
+        Image checkImg = checkGO.GetComponent<Image>();
+        checkImg.color = new Color(0.78f, 0.66f, 0.49f, 1f);
+        checkImg.enabled = initialValue;
+
+        Button btn = tglGO.GetComponent<Button>();
+        bool state = initialValue;
+        btn.onClick.AddListener(() =>
+        {
+            state = !state;
+            checkImg.enabled = state;
+            onChanged(state);
+        });
+    }
+
+    private void BuildQuality(Transform parent, string label, float y, Font font)
+    {
+        CreateCenteredText(parent, "Lbl_" + label, -340, y, 160, 28, 28,
+            label, TextAnchor.MiddleRight, FontStyle.Bold, font);
+
+        string[] qualityNames = { "Low", "Medium", "High", "Ultra" };
+        int startingValue = SettingsManager.Instance != null ? SettingsManager.Instance.qualityLevel : 2;
+
+        GameObject ddGO = new GameObject("DD_Quality", typeof(RectTransform), typeof(Image), typeof(Button));
+        ddGO.transform.SetParent(parent, false);
+        RectTransform drt = ddGO.GetComponent<RectTransform>();
+        drt.anchorMin = new Vector2(0.5f, 0.5f);
+        drt.anchorMax = new Vector2(0.5f, 0.5f);
+        drt.anchoredPosition = new Vector2(-140, y);
+        drt.sizeDelta = new Vector2(200, 30);
+        ddGO.GetComponent<Image>().color = new Color(0.15f, 0.15f, 0.15f, 1f);
+
+        GameObject capGO = new GameObject("Caption", typeof(RectTransform), typeof(Text));
+        capGO.transform.SetParent(ddGO.transform, false);
+        RectTransform captRT = capGO.GetComponent<RectTransform>();
+        captRT.anchorMin = Vector2.zero;
+        captRT.anchorMax = Vector2.one;
+        captRT.offsetMin = new Vector2(10, 0);
+        captRT.offsetMax = Vector2.zero;
+        Text capText = capGO.GetComponent<Text>();
+        capText.fontSize = 28;
+        capText.font = font;
+        capText.fontStyle = FontStyle.Bold;
+        capText.alignment = TextAnchor.MiddleLeft;
+        capText.color = Color.white;
+        capText.text = qualityNames[startingValue];
+
+        Button btn = ddGO.GetComponent<Button>();
+        int qIdx = startingValue;
+        btn.onClick.AddListener(() =>
+        {
+            qIdx = (qIdx + 1) % qualityNames.Length;
+            capText.text = qualityNames[qIdx];
+            if (SettingsManager.Instance != null) SettingsManager.Instance.SetQualityLevel(qIdx);
+        });
+    }
+
+    private void Update()
+    {
+        if (_rebindingAction != null)
+        {
+            KeyCode? newKey = KeyBindings.ListenForKey();
+            if (newKey.HasValue)
+            {
+                KeyBindings.SetKey(_rebindingAction, newKey.Value);
+                if (_rebindingKeyText != null)
+                    _rebindingKeyText.text = newKey.Value.ToString();
+                _rebindingAction = null;
+                _rebindingKeyText = null;
+            }
         }
     }
 
     // ─── Styled Button ───────────────────────────────────────────
+
+    private void CreateStatsDisplay(Transform parent, Font font)
+    {
+        StatsManager stats = StatsManager.Instance;
+        if (stats == null) return;
+
+        GameObject statsObj = new GameObject("StatsDisplay", typeof(RectTransform), typeof(Text));
+        statsObj.transform.SetParent(parent, false);
+        RectTransform srt = statsObj.GetComponent<RectTransform>();
+        srt.anchorMin = new Vector2(0.5f, 0.5f);
+        srt.anchorMax = new Vector2(0.5f, 0.5f);
+        srt.anchoredPosition = new Vector2(300, 100);
+        srt.sizeDelta = new Vector2(280, 180);
+
+        Text t = statsObj.GetComponent<Text>();
+        t.text = $"Статистика:\nПобед: {stats.wins}\nСмертей: {stats.deaths}\nЗаклинаний: {stats.totalSpellsCast}\nЛокаций пройдено: {stats.locationsCompleted}";
+        t.fontSize = 18;
+        t.font = font;
+        t.alignment = TextAnchor.UpperLeft;
+        t.color = new Color(0.7f, 0.7f, 0.7f, 1f);
+        t.lineSpacing = 1.5f;
+        t.supportRichText = true;
+        t.resizeTextForBestFit = false;
+    }
 
     private void CreateStyledButton(Transform parent, string label, float x, float y,
         UnityEngine.Events.UnityAction action)
@@ -249,7 +519,7 @@ public class MainMenuManager : MonoBehaviour
         txt.fontSize = 32;
         txt.font = font;
         txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = new Color(0.91f, 0.91f, 0.91f);
+        txt.color = new Color(1f, 1f, 1f, 1f);
 
         Button btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
@@ -281,26 +551,24 @@ public class MainMenuManager : MonoBehaviour
         t.font = font;
         t.fontStyle = style;
         t.alignment = align;
-        t.color = new Color(0.91f, 0.91f, 0.91f);
+        t.color = new Color(1f, 1f, 1f, 1f);
         t.supportRichText = true;
         return go;
     }
 
-    private GameObject CreateCenteredTabButton(Transform parent, string label, float x, float y,
-        UnityEngine.Events.UnityAction action)
+    private void CreateCenteredButton(Transform parent, string name, float x, float y, float w, float h,
+        string text, UnityEngine.Events.UnityAction action)
     {
-        Font font = _serifFont;
-
-        GameObject go = new GameObject("TabBtn_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(0.5f, 0.5f);
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(x, y);
-        rt.sizeDelta = new Vector2(220, 50);
+        rt.sizeDelta = new Vector2(w, h);
 
         Image img = go.GetComponent<Image>();
-        img.color = new Color(0.16f, 0.16f, 0.16f, 1f);
+        img.color = new Color(0.2f, 0.2f, 0.25f, 1f);
 
         GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
         lbl.transform.SetParent(go.transform, false);
@@ -311,390 +579,30 @@ public class MainMenuManager : MonoBehaviour
         lrt.offsetMax = Vector2.zero;
 
         Text txt = lbl.GetComponent<Text>();
-        txt.text = label;
+        txt.text = text;
         txt.resizeTextForBestFit = false;
-        txt.fontSize = 32;
-        txt.font = font;
+        txt.fontSize = 28;
+        txt.font = _serifFont;
         txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = new Color(0.91f, 0.91f, 0.91f);
+        txt.color = new Color(1f, 1f, 1f, 1f);
 
         Button btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
         btn.onClick.AddListener(action);
         ColorBlock cb = btn.colors;
-        cb.normalColor = new Color(0.16f, 0.16f, 0.16f, 1f);
-        cb.highlightedColor = new Color(0.3f, 0.27f, 0.2f, 1f);
-        cb.pressedColor = new Color(0.08f, 0.08f, 0.08f, 1f);
+        cb.normalColor = new Color(0.2f, 0.2f, 0.25f, 1f);
+        cb.highlightedColor = new Color(0.4f, 0.4f, 0.5f, 1f);
+        cb.pressedColor = new Color(0.1f, 0.1f, 0.15f, 1f);
         btn.colors = cb;
-
-        return go;
     }
 
-    private void CreateCenteredSlider(Transform parent, string label, float x, float y, float width, Font font,
-        float initialValue, UnityEngine.Events.UnityAction<float> onChanged)
+    private void ForceWhiteText()
     {
-        GameObject go = new GameObject("Sld_" + label, typeof(RectTransform), typeof(Slider));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x + 130, y);
-        rt.sizeDelta = new Vector2(width, 24);
-
-        Slider slider = go.GetComponent<Slider>();
-        slider.minValue = 0f;
-        slider.maxValue = 1f;
-        slider.wholeNumbers = false;
-        slider.value = initialValue;
-
-        GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        lbl.transform.SetParent(go.transform, false);
-        RectTransform lrt = lbl.GetComponent<RectTransform>();
-        lrt.anchorMin = new Vector2(0, 0.5f);
-        lrt.anchorMax = new Vector2(0, 0.5f);
-        lrt.anchoredPosition = new Vector2(-130, 0);
-        lrt.sizeDelta = new Vector2(120, 24);
-
-        Text lt = lbl.GetComponent<Text>();
-        lt.text = label;
-        lt.resizeTextForBestFit = false;
-        lt.fontSize = 30;
-        lt.font = font;
-        lt.fontStyle = FontStyle.Bold;
-        lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
-
-        GameObject fillArea = new GameObject("FillArea", typeof(RectTransform));
-        fillArea.transform.SetParent(go.transform, false);
-        RectTransform fart = fillArea.GetComponent<RectTransform>();
-        fart.anchorMin = new Vector2(0, 0.25f);
-        fart.anchorMax = new Vector2(1, 0.75f);
-        fart.offsetMin = Vector2.zero;
-        fart.offsetMax = Vector2.zero;
-
-        GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-        fill.transform.SetParent(fillArea.transform, false);
-        RectTransform frt = fill.GetComponent<RectTransform>();
-        frt.anchorMin = Vector2.zero;
-        frt.anchorMax = Vector2.one;
-        frt.offsetMin = Vector2.zero;
-        frt.offsetMax = Vector2.zero;
-        fill.GetComponent<Image>().color = new Color(0.78f, 0.66f, 0.49f, 1f);
-        slider.fillRect = frt;
-
-        GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
-        handle.transform.SetParent(go.transform, false);
-        RectTransform hrt = handle.GetComponent<RectTransform>();
-        hrt.sizeDelta = new Vector2(20, 20);
-        slider.handleRect = hrt;
-        handle.GetComponent<Image>().color = new Color(0.91f, 0.91f, 0.91f);
-
-        GameObject valGO = new GameObject("Value", typeof(RectTransform), typeof(Text));
-        valGO.transform.SetParent(go.transform, false);
-        RectTransform vrt = valGO.GetComponent<RectTransform>();
-        vrt.anchorMin = new Vector2(1, 0.5f);
-        vrt.anchorMax = new Vector2(1, 0.5f);
-        vrt.anchoredPosition = new Vector2(60, 0);
-        vrt.sizeDelta = new Vector2(80, 24);
-
-        Text vt = valGO.GetComponent<Text>();
-        vt.text = Mathf.RoundToInt(initialValue * 100) + "%";
-        vt.resizeTextForBestFit = false;
-        vt.fontSize = 30;
-        vt.font = font;
-        vt.fontStyle = FontStyle.Bold;
-        vt.alignment = TextAnchor.MiddleLeft;
-        vt.color = new Color(0.91f, 0.91f, 0.91f);
-
-        slider.onValueChanged.AddListener(v =>
+        Text[] allTexts = GetComponentsInChildren<Text>(true);
+        foreach (Text t in allTexts)
         {
-            vt.text = Mathf.RoundToInt(v * 100) + "%";
-            onChanged.Invoke(v);
-        });
-    }
-
-    private void CreateCenteredResolutionDropdown(Transform parent, string label, float x, float y, Font font)
-    {
-        GameObject go = new GameObject("DD_Resolution", typeof(RectTransform), typeof(Dropdown));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x + 130, y);
-        rt.sizeDelta = new Vector2(300, 30);
-
-        Dropdown dd = go.GetComponent<Dropdown>();
-        Resolution[] resolutions = Screen.resolutions;
-
-        List<string> options = new List<string>();
-        int currentIndex = 0;
-        int savedW = PlayerPrefs.GetInt("ResolutionWidth", Screen.currentResolution.width);
-        int savedH = PlayerPrefs.GetInt("ResolutionHeight", Screen.currentResolution.height);
-
-        for (int i = 0; i < resolutions.Length; i++)
-        {
-            options.Add(resolutions[i].width + " x " + resolutions[i].height);
-            if (resolutions[i].width == savedW && resolutions[i].height == savedH)
-                currentIndex = i;
+            t.color = new Color(1f, 1f, 1f, 1f);
         }
-        dd.ClearOptions();
-        dd.AddOptions(options);
-        dd.value = currentIndex;
-
-        GameObject capGO = new GameObject("Caption", typeof(RectTransform), typeof(Text));
-        capGO.transform.SetParent(go.transform, false);
-        RectTransform captRT = capGO.GetComponent<RectTransform>();
-        captRT.anchorMin = Vector2.zero;
-        captRT.anchorMax = Vector2.one;
-        captRT.offsetMin = new Vector2(10, 0);
-        captRT.offsetMax = new Vector2(-30, 0);
-
-        Text capText = capGO.GetComponent<Text>();
-        capText.resizeTextForBestFit = false;
-        capText.fontSize = 30;
-        capText.font = font;
-        capText.fontStyle = FontStyle.Bold;
-        capText.alignment = TextAnchor.MiddleLeft;
-        capText.color = new Color(0.91f, 0.91f, 0.91f);
-        capText.text = options[currentIndex];
-        dd.captionText = capText;
-
-        RectTransform templ = CreateCenteredDropdownTemplate(parent, font);
-        dd.template = templ;
-
-        dd.onValueChanged.AddListener(idx =>
-        {
-            if (idx >= 0 && idx < resolutions.Length && SettingsManager.Instance != null)
-                SettingsManager.Instance.SetResolution(resolutions[idx].width, resolutions[idx].height);
-        });
-
-        GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        lbl.transform.SetParent(go.transform, false);
-        RectTransform lrt = lbl.GetComponent<RectTransform>();
-        lrt.anchorMin = new Vector2(0, 0.5f);
-        lrt.anchorMax = new Vector2(0, 0.5f);
-        lrt.anchoredPosition = new Vector2(-140, 0);
-        lrt.sizeDelta = new Vector2(130, 24);
-
-        Text lt = lbl.GetComponent<Text>();
-        lt.text = label;
-        lt.resizeTextForBestFit = false;
-        lt.fontSize = 30;
-        lt.font = font;
-        lt.fontStyle = FontStyle.Bold;
-        lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
-
-        GameObject arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Text));
-        arrow.transform.SetParent(go.transform, false);
-        RectTransform art = arrow.GetComponent<RectTransform>();
-        art.anchorMin = new Vector2(1, 0);
-        art.anchorMax = new Vector2(1, 1);
-        art.offsetMin = new Vector2(-25, 0);
-        art.offsetMax = Vector2.zero;
-
-        Text at = arrow.GetComponent<Text>();
-        at.text = "▼";
-        at.resizeTextForBestFit = false;
-        at.fontSize = 30;
-        at.font = font;
-        at.fontStyle = FontStyle.Bold;
-        at.alignment = TextAnchor.MiddleCenter;
-        at.color = new Color(0.91f, 0.91f, 0.91f);
-    }
-
-    private void CreateCenteredQualityDropdown(Transform parent, string label, float x, float y, Font font)
-    {
-        GameObject go = new GameObject("DD_Quality", typeof(RectTransform), typeof(Dropdown));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x + 130, y);
-        rt.sizeDelta = new Vector2(300, 30);
-
-        Dropdown dd = go.GetComponent<Dropdown>();
-        string[] qualityNames = { "Low", "Medium", "High", "Ultra" };
-        dd.ClearOptions();
-        dd.AddOptions(new List<string>(qualityNames));
-        dd.value = SettingsManager.Instance != null ? SettingsManager.Instance.qualityLevel : 2;
-
-        GameObject capGO = new GameObject("Caption", typeof(RectTransform), typeof(Text));
-        capGO.transform.SetParent(go.transform, false);
-        RectTransform captRT = capGO.GetComponent<RectTransform>();
-        captRT.anchorMin = Vector2.zero;
-        captRT.anchorMax = Vector2.one;
-        captRT.offsetMin = new Vector2(10, 0);
-        captRT.offsetMax = new Vector2(-30, 0);
-
-        Text capText = capGO.GetComponent<Text>();
-        capText.resizeTextForBestFit = false;
-        capText.fontSize = 30;
-        capText.font = font;
-        capText.fontStyle = FontStyle.Bold;
-        capText.alignment = TextAnchor.MiddleLeft;
-        capText.color = new Color(0.91f, 0.91f, 0.91f);
-        capText.text = qualityNames[dd.value];
-        dd.captionText = capText;
-
-        RectTransform templ = CreateCenteredDropdownTemplate(parent, font);
-        dd.template = templ;
-
-        dd.onValueChanged.AddListener(idx =>
-        {
-            if (SettingsManager.Instance != null) SettingsManager.Instance.SetQualityLevel(idx);
-        });
-
-        GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        lbl.transform.SetParent(go.transform, false);
-        RectTransform lrt = lbl.GetComponent<RectTransform>();
-        lrt.anchorMin = new Vector2(0, 0.5f);
-        lrt.anchorMax = new Vector2(0, 0.5f);
-        lrt.anchoredPosition = new Vector2(-140, 0);
-        lrt.sizeDelta = new Vector2(130, 24);
-
-        Text lt = lbl.GetComponent<Text>();
-        lt.text = label;
-        lt.resizeTextForBestFit = false;
-        lt.fontSize = 30;
-        lt.font = font;
-        lt.fontStyle = FontStyle.Bold;
-        lt.alignment = TextAnchor.MiddleRight;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
-
-        GameObject arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Text));
-        arrow.transform.SetParent(go.transform, false);
-        RectTransform art = arrow.GetComponent<RectTransform>();
-        art.anchorMin = new Vector2(1, 0);
-        art.anchorMax = new Vector2(1, 1);
-        art.offsetMin = new Vector2(-25, 0);
-        art.offsetMax = Vector2.zero;
-
-        Text at = arrow.GetComponent<Text>();
-        at.text = "▼";
-        at.resizeTextForBestFit = false;
-        at.fontSize = 30;
-        at.font = font;
-        at.fontStyle = FontStyle.Bold;
-        at.alignment = TextAnchor.MiddleCenter;
-        at.color = new Color(0.91f, 0.91f, 0.91f);
-    }
-
-    private RectTransform CreateCenteredDropdownTemplate(Transform parent, Font font)
-    {
-        GameObject templ = new GameObject("DropdownTemplate", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasScaler), typeof(GraphicRaycaster));
-        templ.transform.SetParent(parent, false);
-        templ.SetActive(false);
-        RectTransform trt = templ.GetComponent<RectTransform>();
-        trt.anchorMin = new Vector2(0, 0);
-        trt.anchorMax = new Vector2(1, 0);
-        trt.anchoredPosition = new Vector2(0, 0);
-        trt.sizeDelta = new Vector2(0, 150);
-
-        GameObject vp = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
-        vp.transform.SetParent(templ.transform, false);
-        RectTransform vprt = vp.GetComponent<RectTransform>();
-        vprt.anchorMin = Vector2.zero;
-        vprt.anchorMax = Vector2.one;
-        vprt.sizeDelta = Vector2.zero;
-        vprt.offsetMin = new Vector2(5, 0);
-        vprt.offsetMax = new Vector2(-5, 0);
-        vp.GetComponent<Image>().color = new Color(0.16f, 0.16f, 0.16f, 1f);
-
-        GameObject content = new GameObject("Content", typeof(RectTransform));
-        content.transform.SetParent(vp.transform, false);
-        RectTransform crt = content.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0, 1);
-        crt.anchorMax = new Vector2(1, 1);
-        crt.sizeDelta = new Vector2(0, 36);
-        crt.anchoredPosition = Vector2.zero;
-
-        GameObject item = new GameObject("Item", typeof(RectTransform), typeof(Toggle));
-        item.transform.SetParent(content.transform, false);
-        RectTransform irt = item.GetComponent<RectTransform>();
-        irt.anchorMin = new Vector2(0, 0.5f);
-        irt.anchorMax = new Vector2(1, 0.5f);
-        irt.sizeDelta = new Vector2(0, 36);
-        irt.anchoredPosition = Vector2.zero;
-
-        GameObject itemLabel = new GameObject("ItemLabel", typeof(RectTransform), typeof(Text));
-        itemLabel.transform.SetParent(item.transform, false);
-        RectTransform ilrt = itemLabel.GetComponent<RectTransform>();
-        ilrt.anchorMin = Vector2.zero;
-        ilrt.anchorMax = Vector2.one;
-        ilrt.offsetMin = new Vector2(10, 0);
-        ilrt.offsetMax = Vector2.zero;
-
-        Text itemText = itemLabel.GetComponent<Text>();
-        itemText.resizeTextForBestFit = false;
-        itemText.fontSize = 28;
-        itemText.font = font;
-        itemText.fontStyle = FontStyle.Bold;
-        itemText.alignment = TextAnchor.MiddleLeft;
-        itemText.color = new Color(0.91f, 0.91f, 0.91f);
-
-        Toggle toggle = item.GetComponent<Toggle>();
-        toggle.targetGraphic = itemLabel.GetComponent<Text>();
-        toggle.isOn = true;
-        toggle.colors = ColorBlock.defaultColorBlock;
-
-        return trt;
-    }
-
-    private void CreateCenteredToggle(Transform parent, string label, float x, float y, Font font,
-        bool initialValue, UnityEngine.Events.UnityAction<bool> onChanged)
-    {
-        GameObject go = new GameObject("Tgl_" + label, typeof(RectTransform), typeof(Toggle));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x + 130, y);
-        rt.sizeDelta = new Vector2(300, 30);
-
-        Toggle tgl = go.GetComponent<Toggle>();
-
-        GameObject bgGO = new GameObject("Background", typeof(RectTransform), typeof(Image));
-        bgGO.transform.SetParent(go.transform, false);
-        RectTransform brt = bgGO.GetComponent<RectTransform>();
-        brt.anchorMin = new Vector2(0, 0.5f);
-        brt.anchorMax = new Vector2(0, 0.5f);
-        brt.sizeDelta = new Vector2(28, 28);
-        brt.anchoredPosition = new Vector2(5, 0);
-        Image bgImg = bgGO.GetComponent<Image>();
-        bgImg.color = new Color(0.15f, 0.15f, 0.15f, 1f);
-
-        GameObject checkGO = new GameObject("Checkmark", typeof(RectTransform), typeof(Image));
-        checkGO.transform.SetParent(bgGO.transform, false);
-        RectTransform crt = checkGO.GetComponent<RectTransform>();
-        crt.anchorMin = Vector2.zero;
-        crt.anchorMax = Vector2.one;
-        crt.offsetMin = new Vector2(4, 4);
-        crt.offsetMax = new Vector2(-4, -4);
-        checkGO.GetComponent<Image>().color = new Color(0.78f, 0.66f, 0.49f, 1f);
-
-        tgl.graphic = checkGO.GetComponent<Image>();
-        tgl.targetGraphic = bgImg;
-        tgl.isOn = initialValue;
-        tgl.onValueChanged.AddListener(onChanged);
-
-        GameObject lbl = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        lbl.transform.SetParent(go.transform, false);
-        RectTransform lrt = lbl.GetComponent<RectTransform>();
-        lrt.anchorMin = new Vector2(0, 0.5f);
-        lrt.anchorMax = new Vector2(1, 0.5f);
-        lrt.anchoredPosition = new Vector2(40, 0);
-        lrt.sizeDelta = new Vector2(-50, 24);
-
-        Text lt = lbl.GetComponent<Text>();
-        lt.text = label;
-        lt.resizeTextForBestFit = false;
-        lt.fontSize = 30;
-        lt.font = font;
-        lt.fontStyle = FontStyle.Bold;
-        lt.alignment = TextAnchor.MiddleLeft;
-        lt.color = new Color(0.91f, 0.91f, 0.91f);
     }
 
     // ─── Public methods ──────────────────────────────────────────
@@ -741,7 +649,14 @@ public class MainMenuManager : MonoBehaviour
     {
         mainPanel.SetActive(false);
         settingsPanel.SetActive(true);
-        SetActiveTab(0);
+        if (!_settingsCreated)
+        {
+            _settingsCreated = true;
+            CreateSettingsUI(settingsPanel.transform, _serifFont);
+            settingsPanel.SetActive(false);
+            settingsPanel.SetActive(true);
+        }
+        Canvas.ForceUpdateCanvases();
     }
 
     public void ShowMain()
@@ -749,5 +664,43 @@ public class MainMenuManager : MonoBehaviour
         if (SettingsManager.Instance != null) SettingsManager.Instance.SaveSettings();
         mainPanel.SetActive(true);
         settingsPanel.SetActive(false);
+    }
+}
+
+public class SliderInput : MonoBehaviour, IPointerClickHandler, IDragHandler, IBeginDragHandler
+{
+    public RectTransform fillRect;
+    public Text valueText;
+    public float minValue;
+    public float maxValue;
+    public System.Action<float> onValueChanged;
+
+    private RectTransform rectTransform;
+
+    private void Awake()
+    {
+        rectTransform = GetComponent<RectTransform>();
+    }
+
+    public void OnPointerClick(PointerEventData eventData) { SetFromPointer(eventData); }
+    public void OnDrag(PointerEventData eventData) { SetFromPointer(eventData); }
+    public void OnBeginDrag(PointerEventData eventData) { SetFromPointer(eventData); }
+
+    private void SetFromPointer(PointerEventData eventData)
+    {
+        Vector2 localPoint;
+        Camera cam = eventData.pressEventCamera;
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, cam, out localPoint))
+        {
+            Rect r = rectTransform.rect;
+            float t = Mathf.Clamp01((localPoint.x - r.xMin) / r.width);
+            float val = Mathf.Lerp(minValue, maxValue, t);
+            if (fillRect != null)
+            {
+                fillRect.anchorMax = new Vector2(t, 1f);
+                fillRect.offsetMax = Vector2.zero;
+            }
+            if (onValueChanged != null) onValueChanged(val);
+        }
     }
 }

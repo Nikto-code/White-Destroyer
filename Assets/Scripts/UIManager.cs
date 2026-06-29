@@ -18,12 +18,15 @@ public class UIManager : MonoBehaviour
     public GameObject combatPanel;
     public Text enemyHpText;
 
+    public bool IsDialogueActive => DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive;
+
     [Header("Ending Choice UI")]
     public GameObject endingChoicePanel;
     public Button endingChoiceBtn1;
     public Button endingChoiceBtn2;
 
     public Text messageText;
+    public Text strengthArmorText;
     private Text _victoryDefeatText;
 
     private HealthSystem _playerHealth;
@@ -49,8 +52,7 @@ public class UIManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
 
-        _serifFont = Font.CreateDynamicFontFromOSFont("Times New Roman", 32);
-        if (_serifFont == null) _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _serifFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         _canvas = GetComponent<Canvas>();
         _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -137,6 +139,7 @@ public class UIManager : MonoBehaviour
         CreateEndingChoiceUI();
         CreateMessageText();
         CreateAffinityWindow();
+        CreateStrengthArmorText();
     }
 
     private void CreateAffinityWindow()
@@ -337,11 +340,12 @@ public class UIManager : MonoBehaviour
         Text t = txtObj.GetComponent<Text>();
         t.text = "HP: 100 / 100";
         t.font = _serifFont;
-        t.fontSize = 20;
+        t.fontSize = 22;
         t.alignment = TextAnchor.MiddleCenter;
-        t.color = new Color(0.91f, 0.91f, 0.91f);
+        t.color = Color.white;
         t.fontStyle = FontStyle.Bold;
         t.supportRichText = true;
+        t.resizeTextForBestFit = false;
         hpText = t;
     }
 
@@ -384,11 +388,12 @@ public class UIManager : MonoBehaviour
         Text t = txtObj.GetComponent<Text>();
         t.text = "Stamina: 100 / 100";
         t.font = _serifFont;
-        t.fontSize = 20;
+        t.fontSize = 22;
         t.alignment = TextAnchor.MiddleCenter;
-        t.color = new Color(0.91f, 0.91f, 0.91f);
+        t.color = Color.white;
         t.fontStyle = FontStyle.Bold;
         t.supportRichText = true;
+        t.resizeTextForBestFit = false;
         staminaText = t;
     }
 
@@ -414,6 +419,13 @@ public class UIManager : MonoBehaviour
         return t;
     }
 
+    private void ApplyFontToAllTexts()
+    {
+        Text[] allTexts = GetComponentsInChildren<Text>(true);
+        foreach (Text t in allTexts)
+            t.font = _serifFont;
+    }
+
     private void OnDestroy()
     {
         if (_playerHealth != null)
@@ -435,6 +447,8 @@ public class UIManager : MonoBehaviour
     {
         TryFindPlayerAndSubscribe();
 
+        ApplyFontToAllTexts();
+
         if (_playerHealth == null) return;
 
         bool inCombat = CombatManager.Instance != null && CombatManager.Instance.IsCombatActive();
@@ -453,6 +467,7 @@ public class UIManager : MonoBehaviour
 
         UpdateHealthText(_playerHealth.Health);
         UpdateStaminaText(_playerHealth.Stamina);
+        UpdateStrengthArmorText();
     }
 
     private void UpdateHealthText(int currentHealth)
@@ -460,12 +475,14 @@ public class UIManager : MonoBehaviour
         if (hpText == null || hpBarFill == null || _playerHealth == null) return;
         int maxHp = _playerHealth.MaxHealth;
         hpText.text = $"HP: {currentHealth} / {maxHp}";
+        hpText.font = _serifFont;
+        hpText.fontSize = 22;
+        hpText.color = currentHealth <= 30
+            ? new Color(0.83f, 0.35f, 0.35f, 1f)
+            : Color.white;
+        hpText.supportRichText = true;
+        hpText.resizeTextForBestFit = false;
         hpBarFill.fillAmount = (float)currentHealth / maxHp;
-
-        if (currentHealth <= 30)
-            hpText.color = new Color(0.83f, 0.35f, 0.35f);
-        else
-            hpText.color = new Color(0.91f, 0.91f, 0.91f);
     }
 
     private void UpdateStaminaText(int currentStamina)
@@ -473,6 +490,11 @@ public class UIManager : MonoBehaviour
         if (staminaText == null || staminaBarFill == null || _playerHealth == null) return;
         int maxStamina = _playerHealth.MaxStamina;
         staminaText.text = $"Stamina: {currentStamina} / {maxStamina}";
+        staminaText.font = _serifFont;
+        staminaText.fontSize = 22;
+        staminaText.color = Color.white;
+        staminaText.supportRichText = true;
+        staminaText.resizeTextForBestFit = false;
         staminaBarFill.fillAmount = (float)currentStamina / maxStamina;
     }
 
@@ -480,6 +502,11 @@ public class UIManager : MonoBehaviour
     {
         if (enemyHpText == null || _enemyHealth == null) return;
         enemyHpText.text = $"HP: {_enemyHealth.Health} / {_enemyHealth.MaxHealth}";
+        enemyHpText.font = _serifFont;
+        enemyHpText.fontSize = 26;
+        enemyHpText.color = Color.white;
+        enemyHpText.supportRichText = true;
+        enemyHpText.resizeTextForBestFit = false;
     }
 
     private void CreateVictoryDefeatText()
@@ -498,6 +525,31 @@ public class UIManager : MonoBehaviour
         _victoryDefeatText.gameObject.SetActive(true);
         CancelInvoke(nameof(HideVictoryDefeat));
         Invoke(nameof(HideVictoryDefeat), 2f);
+    }
+
+    private void CreateStrengthArmorText()
+    {
+        if (strengthArmorText != null) return;
+        strengthArmorText = CreateUIText("StrengthArmorText",
+            new Vector2(0, 0), new Vector2(20, 5), new Vector2(260, 24),
+            "STR Lv.0 | Armor: +0",
+            18, _serifFont, TextAnchor.MiddleLeft, Color.white);
+    }
+
+    private void UpdateStrengthArmorText()
+    {
+        if (strengthArmorText == null) return;
+        AffinitySystem aff = AffinitySystem.Instance;
+        int strLv = aff != null ? aff.StrengthLevel : 0;
+        int armor = _playerHealth != null ? _playerHealth.GetArmor() : 0;
+        string weapon = WeaponSystem.Instance != null ? WeaponSystem.Instance.GetWeaponName() : "—";
+        string armorName = ArmorSystem.Instance != null ? ArmorSystem.Instance.GetArmorName() : "—";
+        strengthArmorText.text = $"STR Lv.{strLv} | {weapon} | {armorName} [+{armor}]";
+        strengthArmorText.font = _serifFont;
+        strengthArmorText.fontSize = 18;
+        strengthArmorText.color = Color.white;
+        strengthArmorText.supportRichText = true;
+        strengthArmorText.resizeTextForBestFit = false;
     }
 
     private void HideVictoryDefeat()

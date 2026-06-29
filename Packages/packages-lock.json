@@ -10,6 +10,12 @@
       },
       "hash": "5cfd52f0fb31911a3c45ef995ef475095772566b"
     },
+    "com.unity.2d.sprite": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
     "com.unity.cinemachine": {
       "version": "3.1.7",
       "depth": 0,

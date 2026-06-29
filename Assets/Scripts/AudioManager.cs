@@ -19,6 +19,14 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip stepSound;
     [SerializeField] private AudioClip escapeSound;
 
+    [Header("Дополнительные звуковые эффекты")]
+    // TODO: Добавить AudioClip в инспектор
+    [SerializeField] private AudioClip victorySound;
+    // TODO: Добавить AudioClip в инспектор
+    [SerializeField] private AudioClip defeatSound;
+    // TODO: Добавить AudioClip в инспектор
+    [SerializeField] private AudioClip portalSound;
+
     [Header("Музыка для локаций")]
     [SerializeField] private AudioClip[] locationMusics;
 
@@ -65,6 +73,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>
     /// Воспроизвести звук атаки
     /// </summary>
+    // TODO: Заменить заглушку на реальный звук
     public void PlayAttackSound()
     {
         if (attackSound != null && effectsSource != null)
@@ -76,6 +85,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>
     /// Воспроизвести звук магии
     /// </summary>
+    // TODO: Заменить заглушку на реальный звук
     public void PlayMagicSound()
     {
         if (magicSound != null && effectsSource != null)
@@ -87,6 +97,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>
     /// Воспроизвести звук шагов
     /// </summary>
+    // TODO: Заменить заглушку на реальный звук
     public void PlayStepSound()
     {
         if (stepSound != null && effectsSource != null)
@@ -98,6 +109,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>
     /// Воспроизвести звук побега
     /// </summary>
+    // TODO: Заменить заглушку на реальный звук
     public void PlayEscapeSound()
     {
         if (escapeSound != null && effectsSource != null)
@@ -105,11 +117,71 @@ public class AudioManager : MonoBehaviour
             effectsSource.PlayOneShot(escapeSound);
         }
     }
+    
+    /// <summary>
+    /// Воспроизвести звук победы
+    /// </summary>
+    // TODO: Заменить заглушку на реальный звук
+    public void PlayVictorySound()
+    {
+        Debug.Log("[Audio] PlayVictorySound (stub)");
+        if (victorySound != null && effectsSource != null)
+            effectsSource.PlayOneShot(victorySound);
+    }
+
+    /// <summary>
+    /// Воспроизвести звук поражения
+    /// </summary>
+    // TODO: Заменить заглушку на реальный звук
+    public void PlayDefeatSound()
+    {
+        Debug.Log("[Audio] PlayDefeatSound (stub)");
+        if (defeatSound != null && effectsSource != null)
+            effectsSource.PlayOneShot(defeatSound);
+    }
+
+    /// <summary>
+    /// Воспроизвести звук портала
+    /// </summary>
+    // TODO: Заменить заглушку на реальный звук
+    public void PlayPortalSound()
+    {
+        Debug.Log("[Audio] PlayPortalSound (stub)");
+        if (portalSound != null && effectsSource != null)
+            effectsSource.PlayOneShot(portalSound);
+    }
+
+    /// <summary>
+    /// Универсальный метод для воспроизведения SFX по имени (заглушка)
+    /// </summary>
+    // TODO: Заменить заглушку на реальный звук
+    public void PlaySFX(string soundName)
+    {
+        Debug.Log($"[Audio] PlaySFX stub: '{soundName}'");
+    }
+
+    /// <summary>
+    /// Универсальный метод для воспроизведения музыки по имени (заглушка)
+    /// </summary>
+    // TODO: Заменить заглушку на реальный звук
+    public void PlayMusic(string musicName)
+    {
+        Debug.Log($"[Audio] PlayMusic stub: '{musicName}'");
+    }
+
+    /// <summary>
+    /// Остановить фоновую музыку
+    /// </summary>
+    public void StopMusic()
+    {
+        if (musicSource != null) musicSource.Stop();
+    }
 
     /// <summary>
     /// Переключить музыку для указанной локации
     /// </summary>
     /// <param name="locationIndex">Индекс локации (0-4)</param>
+    // TODO: Заменить заглушку на реальный звук
     public void ChangeMusicForLocation(int locationIndex)
     {
         if (locationIndex < 0 || locationIndex >= locationMusics.Length)

@@ -31,7 +31,7 @@ public class AffinitySystem : MonoBehaviour
     public int tacticsPoints;
 
     [Header("Thresholds per level")]
-    public int[] levelThresholds = new int[] { 3, 8, 15, 25, 40 };
+    public int[] levelThresholds = new int[] { 11, 16, 23, 33, 48 };
 
     public int StrengthLevel => GetLevel(strengthPoints);
     public int MagicLevel => GetLevel(magicPoints);
@@ -98,7 +98,7 @@ public class AffinitySystem : MonoBehaviour
         return 0;
     }
 
-    public bool CanWearHeavyArmor() { return StrengthLevel >= 5; }
+    public bool CanWearHeavyArmor() { return StrengthLevel >= 3; }
 
     public int GetSpellHpReduction()
     {
